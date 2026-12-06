@@ -1,4 +1,4 @@
-﻿import json
+import json
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Response
@@ -149,7 +149,7 @@ def complete_lesson_challenge(lesson_id: int, challenge_id: str, user_id: str = 
 def adapt_lesson(
     lesson_id: int,
     body: PersonalizeLessonInput,
-    user_id: str | None = Depends(optional_current_user_id),
+    user_id: str = Depends(current_user_id),
 ):
     with connection() as conn:
         lesson = conn.execute(
@@ -177,7 +177,14 @@ def lesson_exercises(lesson_id: int):
 def list_exercises():
     with connection() as conn:
         rows = conn.execute("""SELECT e.id,e.lesson_id,e.title,e.difficulty,e.description,e.function_name,
-            e.starter_code,e.test_cases,e.hints,e.tags,l.course_id,c.title AS course_title
+            e.starter_code,e.test_cases,e.hints,e.tags,l.course_id,c.title AS course_title,
+            COALESCE(
+                (SELECT jsonb_agg(jsonb_build_object('id',lc.id,'name',lc.name) ORDER BY lc.name)
+                 FROM exercise_concepts ec
+                 JOIN learning_concepts lc ON lc.id=ec.concept_id
+                 WHERE ec.exercise_id=e.id),
+                '[]'::jsonb
+            ) AS concepts
             FROM exercises e JOIN lessons l ON l.id=e.lesson_id JOIN courses c ON c.id=l.course_id
             ORDER BY (e.test_cases->>'number')::int,e.title""").fetchall()
     for row in rows:
@@ -249,7 +256,7 @@ def get_exercise(exercise_id: str):
 def submit_exercise(
     exercise_id: str,
     body: SubmitInput,
-    user_id: str | None = Depends(optional_current_user_id),
+    user_id: str = Depends(current_user_id),
 ):
     with connection() as conn:
         row = find_exercise_for_submit(conn, exercise_id)

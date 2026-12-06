@@ -55,6 +55,12 @@ export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 403) return 'Complete the first six lessons and master at least four concepts in Exercises to unlock this test.'
     if (error.status === 404) return 'This test could not be found.'
+    if (error.status === 409) {
+      if (error.message.toLowerCase().includes('submitted')) {
+        return 'This test has already been submitted.'
+      }
+      return 'You have already completed the promotion assessment for your current level.'
+    }
     if (error.status === 422) return 'Please answer all ten questions before submitting.'
     if (error.status === 503) return 'AI or the coding grader is unavailable. Your test remains unsubmitted; please try again.'
     if (error.status === 502) return 'AI could not generate a valid test. Please try again.'

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import type { CourseNavigation } from '../../../../data/lessons'
 import './CourseSidebar.css'
@@ -15,9 +16,19 @@ export default function CourseSidebar({
   isOpenOnMobile = false,
   onCloseMobile,
 }: CourseSidebarProps) {
-  const percentCompleted = Math.round(
-    (courseNav.completedLessons / courseNav.totalLessons) * 100
-  )
+  const percentCompleted =
+    courseNav.totalLessons > 0
+      ? Math.round((courseNav.completedLessons / courseNav.totalLessons) * 100)
+      : 0
+
+  useEffect(() => {
+    if (!isOpenOnMobile || !onCloseMobile) return
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile()
+    }
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [isOpenOnMobile, onCloseMobile])
 
   return (
     <>
@@ -52,6 +63,7 @@ export default function CourseSidebar({
               strokeLinejoin="round"
               width="18"
               height="18"
+              aria-hidden="true"
             >
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
@@ -61,24 +73,46 @@ export default function CourseSidebar({
 
         {/* Course Header */}
         <div className="course-sidebar__header">
+          <Link to="/learning" className="course-sidebar__back-link" onClick={onCloseMobile}>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              width="14"
+              height="14"
+              aria-hidden="true"
+            >
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span>All courses</span>
+          </Link>
+
           <span className="course-sidebar__label">Your course</span>
           <h2 className="course-sidebar__title">{courseNav.title}</h2>
           <p className="course-sidebar__desc">{courseNav.description}</p>
 
           <div className="course-sidebar__progress-meta">
             <span>
-              {courseNav.completedLessons} of {courseNav.totalLessons} lessons completed
+              {courseNav.completedLessons} of {courseNav.totalLessons} completed
             </span>
+            <span className="course-sidebar__progress-pct">{percentCompleted}%</span>
           </div>
 
-          <div className="course-sidebar__progress-bar">
+          <div
+            className="course-sidebar__progress-bar"
+            role="progressbar"
+            aria-valuenow={percentCompleted}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Course completion progress"
+          >
             <div
               className="course-sidebar__progress-fill"
               style={{ width: `${percentCompleted}%` }}
-              role="progressbar"
-              aria-valuenow={percentCompleted}
-              aria-valuemin={0}
-              aria-valuemax={100}
             />
           </div>
         </div>
@@ -105,13 +139,12 @@ export default function CourseSidebar({
                           isActive
                             ? 'course-sidebar__lesson-item--active'
                             : isCompleted
-                            ? 'course-sidebar__lesson-item--completed'
-                            : 'course-sidebar__lesson-item--upcoming'
+                              ? 'course-sidebar__lesson-item--completed'
+                              : 'course-sidebar__lesson-item--upcoming'
                         }`}
                         aria-current={isActive ? 'page' : undefined}
                       >
-                        {/* Status Icon or Number */}
-                        <div className="course-sidebar__lesson-icon">
+                        <span className="course-sidebar__lesson-icon" aria-hidden="true">
                           {isCompleted ? (
                             <svg
                               viewBox="0 0 24 24"
@@ -120,10 +153,9 @@ export default function CourseSidebar({
                               strokeWidth="2.5"
                               strokeLinecap="round"
                               strokeLinejoin="round"
-                              width="14"
-                              height="14"
+                              width="12"
+                              height="12"
                               className="course-sidebar__checkmark"
-                              aria-hidden="true"
                             >
                               <polyline points="20 6 9 17 4 12" />
                             </svg>
@@ -132,16 +164,15 @@ export default function CourseSidebar({
                               {lesson.number}
                             </span>
                           )}
-                        </div>
+                        </span>
 
-                        {/* Title and Duration/Status */}
                         <div className="course-sidebar__lesson-details">
                           <span className="course-sidebar__lesson-title">
                             {lesson.title}
                           </span>
                           <span className="course-sidebar__lesson-meta">
                             {isActive
-                              ? `In progress · ${lesson.duration}`
+                              ? `Reading now · ${lesson.duration}`
                               : lesson.duration}
                           </span>
                         </div>
@@ -157,4 +188,3 @@ export default function CourseSidebar({
     </>
   )
 }
-

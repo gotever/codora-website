@@ -91,9 +91,19 @@ function InputFields({ fields, onCopy, copiedIndex }: {
         <div className="exec-panel__sample-field" key={`${field.label}-${index}`}>
           <span>{field.label}</span>
           <pre>{field.value}</pre>
-          <button type="button" className="exec-panel__copy-input" onClick={() => onCopy(field.value, index)} aria-label={`Copy ${field.label}`} title="Copy input">
-            {copiedIndex === index ? '✓' : (
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+          <button
+            type="button"
+            className="exec-panel__copy-input"
+            onClick={() => onCopy(field.value, index)}
+            aria-label={`Copy ${field.label}`}
+            title="Copy input"
+          >
+            {copiedIndex === index ? (
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#16a34a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                 <rect x="8" y="8" width="12" height="12" rx="2" />
                 <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
               </svg>
@@ -139,7 +149,7 @@ export default function ExecutionPanel({
     }
   }
 
-  const renderCasePicker = (showAddCase = false) => (
+  const renderCasePicker = () => (
     <div className="exec-panel__output-case-row">
       <div className="exec-panel__case-pills" role="group" aria-label="Choose test case">
         {testCases.map((testCase, index) => {
@@ -152,12 +162,18 @@ export default function ExecutionPanel({
               className={`exec-panel__case-pill ${activeCaseIdx === index ? 'exec-panel__case-pill--active' : ''} ${result ? result.passed ? 'exec-panel__case-pill--passed' : 'exec-panel__case-pill--failed' : ''}`}
               onClick={() => setSelectedCaseIdx(index)}
             >
-              {testCase.label}
-              {result && <span className="exec-panel__pill-status-icon">{result.passed ? '✓' : '×'}</span>}
+              {result && (
+                <span
+                  className={`exec-panel__pill-status-dot ${
+                    result.passed ? 'exec-panel__pill-status-dot--passed' : 'exec-panel__pill-status-dot--failed'
+                  }`}
+                  aria-hidden="true"
+                />
+              )}
+              <span>{testCase.label}</span>
             </button>
           )
         })}
-        {showAddCase && <button type="button" className="exec-panel__add-case-btn" title="Add custom test case" aria-label="Add custom test case">+</button>}
       </div>
     </div>
   )
@@ -179,7 +195,9 @@ export default function ExecutionPanel({
       )}
       <div className="exec-panel__sample-section">
         <span className="exec-panel__sample-label">Expected</span>
-        <div className="exec-panel__sample-field exec-panel__sample-field--output"><pre>{currentCaseResult?.expectedOutput ?? currentCase.expectedOutput ?? '(empty output)'}</pre></div>
+        <div className="exec-panel__sample-field exec-panel__sample-field--output">
+          <pre>{currentCaseResult?.expectedOutput ?? currentCase.expectedOutput ?? '(empty output)'}</pre>
+        </div>
       </div>
     </div>
   )
@@ -189,49 +207,37 @@ export default function ExecutionPanel({
       {/* Console Top Header */}
       <div className="exec-panel__header">
         <div className="exec-panel__title">
-          <span className="exec-panel__console-prompt">&gt;_</span>
+          <span className="exec-panel__console-prompt" aria-hidden="true">&gt;_</span>
           <span>Console</span>
         </div>
-        <div className="exec-panel__status-pill">
+        <div className="exec-panel__status-pill" role="status">
           <span
             className={`exec-panel__status-dot ${
               isRunning || isSubmitting
                 ? 'exec-panel__status-dot--running'
                 : runResult.status === 'success'
-                ? 'exec-panel__status-dot--success'
-                : runResult.status === 'error'
-                ? 'exec-panel__status-dot--error'
-                : pyodideLoading
-                ? 'exec-panel__status-dot--running'
-                : 'exec-panel__status-dot--ready'
+                  ? 'exec-panel__status-dot--success'
+                  : runResult.status === 'error'
+                    ? 'exec-panel__status-dot--error'
+                    : pyodideLoading
+                      ? 'exec-panel__status-dot--running'
+                      : 'exec-panel__status-dot--ready'
             }`}
+            aria-hidden="true"
           />
           <span className="exec-panel__status-text">
             {isRunning
               ? 'Running…'
               : isSubmitting
-              ? 'Evaluating…'
-              : pyodideLoading
-              ? 'Loading Python…'
-              : runResult.status === 'success'
-              ? 'Passed'
-              : runResult.status === 'error'
-              ? 'Failed'
-              : 'Ready'}
+                ? 'Evaluating…'
+                : pyodideLoading
+                  ? 'Loading Python…'
+                  : runResult.status === 'success'
+                    ? 'Passed'
+                    : runResult.status === 'error'
+                      ? 'Failed'
+                      : 'Ready'}
           </span>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            width="12"
-            height="12"
-          >
-            <path d="M6 9l6 6 6-6" />
-          </svg>
         </div>
       </div>
 
@@ -264,7 +270,7 @@ export default function ExecutionPanel({
       <div className="exec-panel__body">
         {activeTab === 'testcases' ? (
           <div className="exec-panel__cases-content">
-            {renderCasePicker(true)}
+            {renderCasePicker()}
             {renderSelectedCaseContent(true)}
           </div>
         ) : (
@@ -272,11 +278,11 @@ export default function ExecutionPanel({
           <div className="exec-panel__terminal">
             {runResult.status === 'idle' ? (
               <p className="exec-panel__terminal-muted">
-                No output yet. Click <strong>Run</strong> to test your code.
+                No output yet. Click <strong>Run</strong> in the top toolbar to test your code.
               </p>
             ) : runResult.status === 'running' ? (
               <div className="exec-panel__terminal-running">
-                <span className="exec-panel__spinner" />
+                <span className="exec-panel__spinner" aria-hidden="true" />
                 <span>Executing Python code via Pyodide (WebAssembly)…</span>
               </div>
             ) : (
@@ -343,8 +349,6 @@ export default function ExecutionPanel({
           </div>
         )}
       </div>
-
-
     </div>
   )
 }

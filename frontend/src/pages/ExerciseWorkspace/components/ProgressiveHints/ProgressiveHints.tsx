@@ -9,20 +9,20 @@ interface ProgressiveHintsProps {
 
 const LEVEL_ICONS = {
   1: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="16" height="16">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="15" height="15">
       <circle cx="12" cy="12" r="10" />
       <path d="M12 16v-4M12 8h.01" />
     </svg>
   ),
   2: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="16" height="16">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="15" height="15">
       <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
       <circle cx="12" cy="12" r="10" />
       <path d="M12 17h.01" />
     </svg>
   ),
   3: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="16" height="16">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="15" height="15">
       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
     </svg>
   ),
@@ -34,6 +34,7 @@ export default function ProgressiveHints({ hints }: ProgressiveHintsProps) {
   const [openLevel, setOpenLevel] = useState<number | null>(null)
 
   const maxUnlocked = unlockedLevels.size === 0 ? 0 : Math.max(...unlockedLevels)
+  const progressPct = hints.length > 0 ? Math.min(100, Math.round((maxUnlocked / hints.length) * 100)) : 0
 
   function handleReveal(level: number) {
     setUnlockedLevels((prev) => {
@@ -56,11 +57,11 @@ export default function ProgressiveHints({ hints }: ProgressiveHintsProps) {
   return (
     <div className="prog-hints">
       <div className="prog-hints__header">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="16" height="16">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="15" height="15">
           <circle cx="12" cy="12" r="10" />
           <path d="M12 16v-4M12 8h.01" />
         </svg>
-        Need a nudge? Show a hint
+        <span>Unlock hints progressively — one layer at a time</span>
       </div>
 
       <div className="prog-hints__list">
@@ -96,7 +97,7 @@ export default function ProgressiveHints({ hints }: ProgressiveHintsProps) {
                       .join(' ')}
                   >
                     {isLocked ? (
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="16" height="16">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" width="14" height="14">
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                       </svg>
@@ -115,7 +116,7 @@ export default function ProgressiveHints({ hints }: ProgressiveHintsProps) {
                 {/* Action: reveal or toggle */}
                 {isLocked ? (
                   <span className="prog-hints__locked-label">
-                    Unlock Level {hint.level - 1} first
+                    Unlock Level {hint.level - 1}
                   </span>
                 ) : isUnlocked ? (
                   <button
@@ -133,8 +134,8 @@ export default function ProgressiveHints({ hints }: ProgressiveHintsProps) {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       aria-hidden="true"
-                      width="16"
-                      height="16"
+                      width="15"
+                      height="15"
                       style={{ transform: isOpen ? 'rotate(180deg)' : 'none', transition: 'transform 200ms ease' }}
                     >
                       <path d="M6 9l6 6 6-6" />
@@ -165,17 +166,23 @@ export default function ProgressiveHints({ hints }: ProgressiveHintsProps) {
 
       {/* Progress indicator */}
       <div className="prog-hints__progress">
-        <div className="prog-hints__progress-bar">
+        <div
+          className="prog-hints__progress-bar"
+          role="progressbar"
+          aria-valuenow={progressPct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Hints revealed"
+        >
           <div
             className="prog-hints__progress-fill"
-            style={{ width: `${(maxUnlocked / hints.length) * 100}%` }}
+            style={{ width: `${progressPct}%` }}
           />
         </div>
         <span className="prog-hints__progress-label">
-          {maxUnlocked} of {hints.length} hints revealed
+          {maxUnlocked} of {hints.length} revealed
         </span>
       </div>
     </div>
   )
 }
-

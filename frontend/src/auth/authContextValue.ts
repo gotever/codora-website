@@ -6,7 +6,7 @@ export interface AuthContextValue {
   loading: boolean
   login: (email: string, password: string) => Promise<void>
   register: (input: { email: string; username: string; password: string; full_name: string }) => Promise<void>
-  logout: () => Promise<void>
+  logout: (onComplete?: () => void) => Promise<void>
   refresh: () => Promise<void>
 }
 

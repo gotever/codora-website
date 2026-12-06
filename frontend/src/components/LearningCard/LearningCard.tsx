@@ -32,35 +32,34 @@ export default function LearningCard({ databaseStats }: LearningCardProps) {
       <div className="learning-card__top">
         <div className="learning-card__label">
           <BookIcon />
-          Learning
+          Lessons
         </div>
-        <span className="learning-card__badge">Beginner friendly</span>
+        <span className="learning-card__badge">Structured path</span>
       </div>
 
       {/* Heading */}
       <h3 className="learning-card__heading" id="learning-card-heading">
-        Build a strong foundation.
+        Build Python fundamentals.
       </h3>
 
       {/* Description */}
       <p className="learning-card__description">
-        Clear explanations, bite-sized lessons, and examples that make Python
-        click. No experience needed.
+        Clear explanations, focused lessons, and runnable examples that make each core topic click.
       </p>
 
       {/* Lesson preview */}
       <div className="learning-card__preview">
         <div className="learning-card__preview-meta">
           <span className="learning-card__preview-chapter">Curriculum</span>
-          <span className="learning-card__preview-time">PostgreSQL</span>
+          <span className="learning-card__preview-time">Self-paced</span>
         </div>
         <div className="learning-card__preview-title">
           <DocIcon />
           {databaseStats === undefined
-            ? 'Loading database…'
+            ? 'Loading curriculum…'
             : databaseStats === null
-              ? 'Database unavailable'
-              : <><span>{databaseStats.courses}</span> courses · <span>{databaseStats.lessons}</span> lessons</>}
+              ? 'Curriculum unavailable'
+              : <><span>{databaseStats.courses}</span> {databaseStats.courses === 1 ? 'course' : 'courses'} · <span>{databaseStats.lessons}</span> {databaseStats.lessons === 1 ? 'lesson' : 'lessons'}</>}
         </div>
       </div>
 

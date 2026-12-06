@@ -64,15 +64,21 @@ export default function AssessmentSubmitModal({
         }}
         disabled={busy}
       >
-        <span className="exam-review-tile__num">Q{index + 1}</span>
+        <div className="exam-review-tile__top">
+          <span className="exam-review-tile__num">Q{index + 1}</span>
+          {flagged && (
+            <span className="exam-review-tile__flag" aria-label="Flagged">
+              Flagged
+            </span>
+          )}
+        </div>
         <span className="exam-review-tile__state">
-          {answered ? 'Answered' : 'Unanswered'}
+          <span
+            className={`exam-review-tile__dot ${answered ? 'exam-review-tile__dot--answered' : 'exam-review-tile__dot--missing'}`}
+            aria-hidden="true"
+          />
+          <span>{answered ? 'Answered' : 'Unanswered'}</span>
         </span>
-        {flagged && (
-          <span className="exam-review-tile__flag" aria-label="Flagged">
-            Flagged
-          </span>
-        )}
       </button>
     )
   }
@@ -93,7 +99,7 @@ export default function AssessmentSubmitModal({
       >
         <div className="exam-modal__header">
           <div>
-            <h2 id="submit-modal-title">Review &amp; Submit Assessment</h2>
+            <h2 id="submit-modal-title">Review &amp; submit assessment</h2>
             <p>Check your completion status or jump to any question before finalizing your submission.</p>
           </div>
           <button
@@ -110,52 +116,57 @@ export default function AssessmentSubmitModal({
           </button>
         </div>
 
-        <div className="exam-modal__summary">
-          <div className="exam-modal__stat">
-            <span>Answered</span>
-            <strong>{answeredCount} / {questions.length}</strong>
-          </div>
-          <div className="exam-modal__stat">
-            <span>Unanswered</span>
-            <strong className={unansweredIndices.length > 0 ? 'exam-modal__stat--warn' : ''}>
-              {unansweredIndices.length}
-            </strong>
-          </div>
-          <div className="exam-modal__stat">
-            <span>Flagged</span>
-            <strong>{flaggedCount}</strong>
-          </div>
-        </div>
-
-        <div className="exam-modal__groups">
-          <div className="exam-modal__group">
-            <h3>Part 1 · Multiple Choice (1–7)</h3>
-            <div className="exam-review-grid">
-              {mcqQuestions.map(({ q, index }) => renderTile(q, index))}
+        <div className="exam-modal__body">
+          <div className="exam-modal__summary">
+            <div className="exam-modal__stat">
+              <span>Answered</span>
+              <strong>{answeredCount} / {questions.length}</strong>
+            </div>
+            <div className="exam-modal__stat">
+              <span>Unanswered</span>
+              <strong className={unansweredIndices.length > 0 ? 'exam-modal__stat--warn' : ''}>
+                {unansweredIndices.length}
+              </strong>
+            </div>
+            <div className="exam-modal__stat">
+              <span>Flagged</span>
+              <strong>{flaggedCount}</strong>
             </div>
           </div>
 
-          <div className="exam-modal__group">
-            <h3>Part 2 · Python Coding (8–10)</h3>
-            <div className="exam-review-grid">
-              {codingQuestions.map(({ q, index }) => renderTile(q, index))}
+          <div className="exam-modal__groups">
+            <div className="exam-modal__group">
+              <h3>Part 1 · Multiple Choice ({mcqQuestions.length > 0 ? `1–${mcqQuestions.length}` : '0'})</h3>
+              <div className="exam-review-grid">
+                {mcqQuestions.map(({ q, index }) => renderTile(q, index))}
+              </div>
+            </div>
+
+            <div className="exam-modal__group">
+              <h3>
+                Part 2 · Python Coding (
+                {codingQuestions.length > 0 ? `${mcqQuestions.length + 1}–${questions.length}` : '0'})
+              </h3>
+              <div className="exam-review-grid">
+                {codingQuestions.map(({ q, index }) => renderTile(q, index))}
+              </div>
             </div>
           </div>
+
+          {unansweredIndices.length > 0 && (
+            <div className="exam-modal__alert exam-modal__alert--error" role="alert">
+              Complete all {questions.length} questions before submitting. Missing:{' '}
+              <strong>{unansweredIndices.map((n) => `Q${n}`).join(', ')}</strong>.
+              {' '}For coding questions, make sure you have edited or written your solution in the code editor.
+            </div>
+          )}
+
+          {unansweredIndices.length === 0 && flaggedCount > 0 && (
+            <div className="exam-modal__alert exam-modal__alert--warn">
+              You still have {flaggedCount} flagged {flaggedCount === 1 ? 'question' : 'questions'}. Click any tile above to double-check before submitting.
+            </div>
+          )}
         </div>
-
-        {unansweredIndices.length > 0 && (
-          <div className="exam-modal__alert exam-modal__alert--error" role="alert">
-            Complete all 10 questions before submitting. Missing:{' '}
-            <strong>{unansweredIndices.map((n) => `Q${n}`).join(', ')}</strong>.
-            {' '}For coding questions, make sure you have edited or written your solution in the code editor.
-          </div>
-        )}
-
-        {unansweredIndices.length === 0 && flaggedCount > 0 && (
-          <div className="exam-modal__alert exam-modal__alert--warn">
-            You still have {flaggedCount} flagged {flaggedCount === 1 ? 'question' : 'questions'}. Click any tile above to double-check before submitting.
-          </div>
-        )}
 
         <div className="exam-modal__footer">
           <button

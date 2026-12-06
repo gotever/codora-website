@@ -340,9 +340,23 @@ export default function Assessments() {
       )}
 
       {!ready && !error && (
-        <div className="exam-state-card exam-state-card--inline" role="status">
-          <div className="exam-generating-card__spinner" aria-hidden="true" />
-          <p>Loading tests &amp; history…</p>
+        <div className="exam-lobby__container">
+          <div className="exam-lobby-skeleton" role="status" aria-live="polite">
+            <span className="assessment-sr">Loading tests &amp; history…</span>
+            <div className="exam-lobby-skeleton__card">
+              <div className="exam-lobby-skeleton__bar exam-lobby-skeleton__bar--title" />
+              <div className="exam-lobby-skeleton__bar exam-lobby-skeleton__bar--sub" />
+              <div className="exam-lobby-skeleton__grid">
+                <div className="exam-lobby-skeleton__block" />
+                <div className="exam-lobby-skeleton__block" />
+              </div>
+            </div>
+            <div className="exam-lobby-skeleton__card">
+              <div className="exam-lobby-skeleton__bar exam-lobby-skeleton__bar--title" />
+              <div className="exam-lobby-skeleton__bar exam-lobby-skeleton__bar--row" />
+              <div className="exam-lobby-skeleton__bar exam-lobby-skeleton__bar--row" />
+            </div>
+          </div>
         </div>
       )}
 

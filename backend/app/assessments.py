@@ -383,15 +383,24 @@ Do not add extra fields like "type"; for MCQ omit coding fields (no tests/functi
     raise HTTPException(502, 'Could not generate a valid test. Please try again.')
 
 
+def fetch_user_level(conn, user_id):
+    row = conn.execute('SELECT level FROM users WHERE id=%s', (user_id,)).fetchone()
+    if not row:
+        raise HTTPException(401, 'Authentication required')
+    return row['level']
+
+
 @router.get('')
 def history(offset: int = Query(default=0, ge=0), user_id: str = Depends(current_user_id)):
     with connection() as conn:
-        lessons, unlocked = eligibility(conn, user_id)
+        promoted = fetch_user_level(conn, user_id) != 'beginner'
+        lessons, eligible = eligibility(conn, user_id)
         mastered_count = count_mastered_concepts(conn, user_id)
         rows = conn.execute('''SELECT id,status,score,pass_score,created_at,submitted_at FROM assessments
             WHERE user_id=%s ORDER BY created_at DESC,id DESC LIMIT 51 OFFSET %s''', (user_id, offset)).fetchall()
         active = conn.execute("SELECT id FROM assessments WHERE user_id=%s AND status='in_progress'", (user_id,)).fetchone()
-        return {'unlocked': unlocked, 'completed_count': sum(l['completed'] for l in lessons),
+        return {'unlocked': eligible and not promoted, 'promoted': promoted,
+                'completed_count': sum(l['completed'] for l in lessons),
                 'mastered_count': mastered_count, 'required_mastered': REQUIRED_MASTERED_CONCEPTS,
                 'assessments': rows[:50], 'has_more': len(rows) > 50, 'active_id': active['id'] if active else None}
 
@@ -404,6 +413,8 @@ def create(user_id: str = Depends(current_user_id)):
         active = conn.execute("SELECT * FROM assessments WHERE user_id=%s AND status='in_progress'", (user_id,)).fetchone()
         if active:
             return public_assessment(active)
+        if fetch_user_level(conn, user_id) != 'beginner':
+            raise HTTPException(409, 'Promotion assessment is already completed for your current level.')
         lessons, unlocked = eligibility(conn, user_id)
         if not unlocked:
             raise HTTPException(403, 'Complete the first six lessons and master at least four concepts in Exercises to unlock this test')

@@ -17,6 +17,7 @@ interface AITutorPanelProps {
   currentActivity: string
   isOpen: boolean
   onToggle: () => void
+  showFloatingLauncher?: boolean
 }
 
 const SUGGESTED_PROMPTS = [
@@ -42,17 +43,19 @@ export default function AITutorPanel({
   currentActivity,
   isOpen,
   onToggle,
+  showFloatingLauncher = false,
 }: AITutorPanelProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
       sender: 'tutor',
-      text: `Hi! I'm your AI tutor. I can explain concepts, help spot bugs, or give you guidance on **${exercise.title}** without spoiling the solution. What's on your mind?`,
-      timestamp: 'Just now',
+      text: `Ask about concepts, tracebacks, or edge cases in **${exercise.title}**. I'll guide you step by step without giving away the full solution.`,
+      timestamp: 'Now',
     },
   ])
   const [inputValue, setInputValue] = useState('')
   const [isTyping, setIsTyping] = useState(false)
+  const panelRef = useRef<HTMLElement>(null)
   const chatHistoryRef = useRef<HTMLDivElement>(null)
   const chatBottomRef = useRef<HTMLDivElement>(null)
 
@@ -68,6 +71,21 @@ export default function AITutorPanel({
       scrollToBottom()
     }
   }, [messages, isOpen, isTyping])
+
+  useEffect(() => {
+    if (isOpen && window.matchMedia('(max-width: 1200px)').matches) {
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onToggle()
+    }
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [isOpen, onToggle])
 
   useEffect(() => {
     if (typeof exercise.id !== 'number') return
@@ -101,7 +119,7 @@ export default function AITutorPanel({
     setIsTyping(true)
 
     if (typeof exercise.id !== 'number') {
-      setMessages((prev) => [...prev, { id: generateMessageId(), sender: 'tutor', text: 'AI tutor is unavailable because this exercise is not connected to the backend.', timestamp: getCurrentTimeStr() }])
+      setMessages((prev) => [...prev, { id: generateMessageId(), sender: 'tutor', text: 'AI tutor is currently unavailable for this exercise.', timestamp: getCurrentTimeStr() }])
       setIsTyping(false)
       return
     }
@@ -130,8 +148,8 @@ export default function AITutorPanel({
 
   return (
     <>
-      {/* Floating launcher button when collapsed */}
-      {!isOpen && (
+      {/* Optional Floating launcher button when collapsed */}
+      {showFloatingLauncher && !isOpen && (
         <button
           type="button"
           className="ai-tutor-launcher"
@@ -144,24 +162,22 @@ export default function AITutorPanel({
             </svg>
           </div>
           <span className="ai-tutor-launcher__text">Ask AI Tutor</span>
-          <span className="ai-tutor-launcher__badge">Beta</span>
         </button>
       )}
 
-      {/* Slide-out Drawer Panel */}
+      {/* Docked AI Tutor Panel */}
       <aside
+        ref={panelRef}
         className={`ai-tutor-panel ${isOpen ? 'ai-tutor-panel--open' : ''}`}
         aria-label="AI Tutor Chat"
       >
         {/* Panel Header */}
         <div className="ai-tutor-panel__header">
           <div className="ai-tutor-panel__title-wrap">
-            <div className="ai-tutor-panel__icon-circle">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16" aria-hidden="true">
-                <path d="M12 3l1.88 5.76a1 1 0 0 0 .95.69h6.06l-4.9 3.56a1 1 0 0 0-.36 1.12L17.5 20l-4.9-3.56a1 1 0 0 0-1.18 0L6.5 20l1.87-5.87a1 1 0 0 0-.36-1.12L3.11 9.45h6.06a1 1 0 0 0 .95-.69L12 3z" />
-              </svg>
+            <div className="ai-tutor-panel__icon-circle" aria-hidden="true">
+              AI
             </div>
-            <div>
+            <div className="ai-tutor-panel__header-info">
               <h2 className="ai-tutor-panel__title">Codora AI Tutor</h2>
               <span className="ai-tutor-panel__subtitle">Guiding your learning</span>
             </div>
@@ -179,18 +195,11 @@ export default function AITutorPanel({
           </button>
         </div>
 
-        {/* Suggested Quick Action Chips */}
-        <div className="ai-tutor-panel__quick-actions">
-          {SUGGESTED_PROMPTS.map((prompt) => (
-            <button
-              key={prompt}
-              type="button"
-              className="ai-tutor-panel__quick-btn"
-              onClick={() => handleSend(prompt)}
-            >
-              {prompt}
-            </button>
-          ))}
+        {/* Compact Live Context Strip */}
+        <div className="ai-tutor-panel__context-strip" title={exercise.title}>
+          <span className="ai-tutor-panel__context-dot" aria-hidden="true" />
+          <span className="ai-tutor-panel__context-key">Context:</span>
+          <span className="ai-tutor-panel__context-val">{exercise.title}</span>
         </div>
 
         {/* Chat History */}
@@ -201,6 +210,12 @@ export default function AITutorPanel({
               className={`ai-tutor-msg ai-tutor-msg--${msg.sender}`}
             >
               <div className="ai-tutor-msg__bubble">
+                {msg.sender === 'tutor' && (
+                  <div className="ai-tutor-msg__badge">
+                    <span className="ai-tutor-msg__avatar-mini" aria-hidden="true">AI</span>
+                    <span className="ai-tutor-msg__name">Codora tutor</span>
+                  </div>
+                )}
                 <div className="ai-tutor-msg__text"><TutorMessage text={msg.text} /></div>
                 <span className="ai-tutor-msg__time">{msg.timestamp}</span>
               </div>
@@ -208,7 +223,7 @@ export default function AITutorPanel({
           ))}
 
           {isTyping && (
-            <div className="ai-tutor-msg ai-tutor-msg--tutor">
+            <div className="ai-tutor-msg ai-tutor-msg--tutor" role="status" aria-label="Tutor is typing">
               <div className="ai-tutor-msg__bubble ai-tutor-msg__bubble--typing">
                 <span className="ai-tutor-typing-dot" />
                 <span className="ai-tutor-typing-dot" />
@@ -219,30 +234,57 @@ export default function AITutorPanel({
           <div ref={chatBottomRef} />
         </div>
 
+        {/* Suggested Quick Action Chips */}
+        <div className="ai-tutor-panel__quick-actions">
+          <span className="ai-tutor-panel__quick-label">Quick prompts</span>
+          <div className="ai-tutor-panel__quick-btns">
+            {SUGGESTED_PROMPTS.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                className="ai-tutor-panel__quick-btn"
+                onClick={() => handleSend(prompt)}
+                disabled={isTyping}
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Chat Input */}
-        <div className="ai-tutor-panel__input-area">
+        <div className="ai-tutor-panel__composer">
           <textarea
             className="ai-tutor-panel__input"
             rows={2}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask a question or request a hint..."
+            placeholder="Ask a question or request a hint…"
             aria-label="Ask your AI tutor"
           />
-          <button
-            type="button"
-            className="ai-tutor-panel__send-btn"
-            onClick={() => handleSend()}
-            disabled={!inputValue.trim() || isTyping}
-            aria-label="Send message"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="16" height="16" aria-hidden="true">
-              <line x1="22" y1="2" x2="11" y2="13" />
-              <polygon points="22 2 15 22 11 13 2 9 22 2" />
-            </svg>
-          </button>
+          <div className="ai-tutor-panel__composer-footer">
+            <span className="ai-tutor-panel__composer-hint">
+              Enter to send · Shift+Enter for new line
+            </span>
+            <button
+              type="button"
+              className="ai-tutor-panel__send-btn"
+              onClick={() => handleSend()}
+              disabled={!inputValue.trim() || isTyping}
+              aria-label="Send message"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="14" height="14" aria-hidden="true">
+                <line x1="12" y1="19" x2="12" y2="5" />
+                <polyline points="5 12 12 5 19 12" />
+              </svg>
+            </button>
+          </div>
         </div>
+
+        <p className="ai-tutor-panel__disclaimer">
+          AI can make mistakes. Stay curious.
+        </p>
       </aside>
     </>
   )

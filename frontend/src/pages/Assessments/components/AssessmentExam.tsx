@@ -128,6 +128,11 @@ export default function AssessmentExam({
   // Keyboard navigation & quick option selection when not typing in an input or Monaco editor.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && drawerOpen && !reviewOpen) {
+        e.preventDefault()
+        setDrawerOpen(false)
+        return
+      }
       if (reviewOpen || busy) return
       const target = e.target as HTMLElement | null
       if (target) {
@@ -167,7 +172,7 @@ export default function AssessmentExam({
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [reviewOpen, busy, currentIndex, questions.length, currentQuestion, goToQuestion, toggleFlag, onAnswerChange])
+  }, [drawerOpen, reviewOpen, busy, currentIndex, questions.length, currentQuestion, goToQuestion, toggleFlag, onAnswerChange])
 
   if (!currentQuestion) return null
 
@@ -176,6 +181,11 @@ export default function AssessmentExam({
   const isAnswered = isQuestionAnswered(currentQuestion, answers)
   const mcqQuestions = questions.slice(0, 7)
   const codingQuestions = questions.slice(7)
+  const mcqAnsweredCount = mcqQuestions.filter((q) => isQuestionAnswered(q, answers)).length
+  const codingAnsweredCount = codingQuestions.filter((q) => isQuestionAnswered(q, answers)).length
+  const flaggedCount = questions.filter((q) => flaggedIds.has(q.id)).length
+  const unansweredCount = questions.length - answeredCount
+  const progressPercent = questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0
 
   const handleResetCoding = (q: AssessmentQuestion) => {
     if (!answers[q.id]?.trim()) return
@@ -215,17 +225,23 @@ export default function AssessmentExam({
     : saveState.includes('Saving') || saveState.includes('Unsaved')
     ? 'exam-save-badge--pending'
     : 'exam-save-badge--saved'
+  const saveLabel = busy ? 'Processing…' : saveState || 'Draft saved'
 
   return (
     <div className="exam-shell">
       {/* Top Exam Bar */}
       <header className="exam-topbar">
         <div className="exam-topbar__left">
-          <Link to="/assessments" className="exam-topbar__exit">
+          <Link
+            to="/assessments"
+            className="exam-topbar__exit"
+            aria-label="Exit to tests"
+            title="Exit to Tests & History (progress is saved)"
+          >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="15" height="15" aria-hidden="true">
               <polyline points="15 18 9 12 15 6" />
             </svg>
-            <span>Exit</span>
+            <span className="exam-topbar__exit-label">Exit</span>
           </Link>
           <button
             type="button"
@@ -240,8 +256,9 @@ export default function AssessmentExam({
               <rect x="3" y="14" width="7" height="7" rx="1" />
               <rect x="14" y="14" width="7" height="7" rx="1" />
             </svg>
-            <span>Q{currentIndex + 1}/10</span>
+            <span>Q{currentIndex + 1}/{questions.length}</span>
           </button>
+          <span className="exam-topbar__divider" aria-hidden="true" />
           <div className="exam-topbar__brand">
             <span className="exam-topbar__title">Python Fundamentals Assessment</span>
           </div>
@@ -269,9 +286,9 @@ export default function AssessmentExam({
         </div>
 
         <div className="exam-topbar__right">
-          <span className={`exam-save-badge ${saveToneClass}`} role="status">
+          <span className={`exam-save-badge ${saveToneClass}`} role="status" title={saveLabel}>
             <span className="exam-save-badge__dot" aria-hidden="true" />
-            <span>{busy ? 'Processing…' : saveState || 'Draft saved'}</span>
+            <span className="exam-save-badge__text">{saveLabel}</span>
           </span>
           <button
             type="button"
@@ -279,8 +296,13 @@ export default function AssessmentExam({
             onClick={() => setReviewOpen(true)}
             disabled={busy}
           >
-            Review &amp; Submit
+            <span className="exam-btn__label-full">Review &amp; Submit</span>
+            <span className="exam-btn__label-short">Submit</span>
           </button>
+        </div>
+
+        <div className="exam-topbar__bar" aria-hidden="true">
+          <div className="exam-topbar__bar-fill" style={{ width: `${progressPercent}%` }} />
         </div>
       </header>
 
@@ -309,17 +331,58 @@ export default function AssessmentExam({
           className={`exam-sidebar ${drawerOpen ? 'exam-sidebar--open' : ''}`}
           aria-label="Question navigator"
         >
+          <div className="exam-sidebar__drawer-header">
+            <span className="exam-sidebar__drawer-title">Question navigator</span>
+            <button
+              type="button"
+              className="exam-sidebar__drawer-close"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="Close question navigator"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="exam-sidebar__overview">
+            <div className="exam-sidebar__overview-top">
+              <span className="exam-sidebar__overview-label">Progress</span>
+              <span className="exam-sidebar__overview-value">
+                <strong>{answeredCount}</strong> / {questions.length}
+              </span>
+            </div>
+            <div className="exam-sidebar__progress-track" aria-hidden="true">
+              <div className="exam-sidebar__progress-fill" style={{ width: `${progressPercent}%` }} />
+            </div>
+            <div className="exam-sidebar__overview-meta">
+              <span>{unansweredCount === 0 ? 'All answered' : `${unansweredCount} remaining`}</span>
+              {flaggedCount > 0 && <span>{flaggedCount} flagged</span>}
+            </div>
+          </div>
+
           <div className="exam-sidebar__section">
-            <h2 className="exam-sidebar__heading">Part 1 · Multiple Choice</h2>
+            <h2 className="exam-sidebar__heading">
+              <span>Part 1 · Multiple Choice</span>
+              <span className="exam-sidebar__section-count">
+                {mcqAnsweredCount}/{mcqQuestions.length}
+              </span>
+            </h2>
             <div className="exam-nav-grid">
               {mcqQuestions.map((q, idx) => renderPaletteButton(q, idx))}
             </div>
           </div>
 
           <div className="exam-sidebar__section">
-            <h2 className="exam-sidebar__heading">Part 2 · Python Coding</h2>
+            <h2 className="exam-sidebar__heading">
+              <span>Part 2 · Python Coding</span>
+              <span className="exam-sidebar__section-count">
+                {codingAnsweredCount}/{codingQuestions.length}
+              </span>
+            </h2>
             <div className="exam-nav-grid">
-              {codingQuestions.map((q, idx) => renderPaletteButton(q, idx + 7))}
+              {codingQuestions.map((q, idx) => renderPaletteButton(q, idx + mcqQuestions.length))}
             </div>
           </div>
 
@@ -359,107 +422,115 @@ export default function AssessmentExam({
           {!isCoding ? (
             <div className="exam-stage__scroll" ref={stageScrollRef}>
               <article className="exam-mcq-card" aria-labelledby={`${currentQuestion.id}-title`}>
-                <div className="exam-q-header">
-                  <div className="exam-q-meta">
-                    <span className="exam-q-number">Question {currentIndex + 1} of {questions.length}</span>
-                    <span className="exam-pill exam-pill--kind">{KIND_LABELS[currentQuestion.kind]}</span>
-                    <span className="exam-pill exam-pill--concept">
-                      {formatConceptLabel(currentQuestion.concept_id)}
-                    </span>
+                <div className="exam-mcq-card__header">
+                  <div className="exam-q-header">
+                    <div className="exam-q-meta">
+                      <span className="exam-q-number">Question {currentIndex + 1} of {questions.length}</span>
+                      <span className="exam-pill exam-pill--kind">{KIND_LABELS[currentQuestion.kind]}</span>
+                      <span className="exam-pill exam-pill--concept">
+                        {formatConceptLabel(currentQuestion.concept_id)}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className={`exam-flag-btn ${isFlagged ? 'exam-flag-btn--active' : ''}`}
+                      onClick={() => toggleFlag(currentQuestion.id)}
+                      aria-pressed={isFlagged}
+                    >
+                      <svg viewBox="0 0 24 24" fill={isFlagged ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" width="14" height="14" aria-hidden="true">
+                        <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                        <line x1="4" y1="22" x2="4" y2="15" />
+                      </svg>
+                      <span>{isFlagged ? 'Flagged' : 'Flag for review'}</span>
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className={`exam-flag-btn ${isFlagged ? 'exam-flag-btn--active' : ''}`}
-                    onClick={() => toggleFlag(currentQuestion.id)}
-                    aria-pressed={isFlagged}
-                  >
-                    <svg viewBox="0 0 24 24" fill={isFlagged ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" width="14" height="14" aria-hidden="true">
-                      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
-                      <line x1="4" y1="22" x2="4" y2="15" />
-                    </svg>
-                    <span>{isFlagged ? 'Flagged' : 'Flag for review'}</span>
-                  </button>
                 </div>
 
-                <h1 id={`${currentQuestion.id}-title`} className="assessment-sr">
-                  Question {currentIndex + 1}: {KIND_LABELS[currentQuestion.kind]}
-                </h1>
+                <div className="exam-mcq-card__body">
+                  <h1 id={`${currentQuestion.id}-title`} className="assessment-sr">
+                    Question {currentIndex + 1}: {KIND_LABELS[currentQuestion.kind]}
+                  </h1>
 
-                <PromptRenderer prompt={currentQuestion.prompt} />
+                  <PromptRenderer prompt={currentQuestion.prompt} />
 
-                <fieldset className="exam-options-fieldset" disabled={busy}>
-                  <legend className="assessment-sr">
-                    Choose an answer for question {currentIndex + 1}
-                  </legend>
-                  {currentQuestion.options.map((option, optIdx) => {
-                    const selected = answers[currentQuestion.id] === option.id
-                    return (
-                      <label
-                        key={option.id}
-                        className={`exam-option-card ${selected ? 'exam-option-card--selected' : ''}`}
-                      >
-                        <input
-                          type="radio"
-                          name={currentQuestion.id}
-                          checked={selected}
-                          onChange={() => onAnswerChange(currentQuestion.id, option.id)}
-                        />
-                        <span className="exam-option-card__letter" aria-hidden="true">
-                          {OPTION_LETTERS[optIdx] ?? optIdx + 1}
-                        </span>
-                        <span className="exam-option-card__text">
-                          <InlineText text={option.text} />
-                        </span>
-                        <span className="exam-option-card__check" aria-hidden="true">
-                          {selected && (
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="16" height="16">
-                              <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                          )}
-                        </span>
-                      </label>
-                    )
-                  })}
-                </fieldset>
+                  <fieldset className="exam-options-fieldset" disabled={busy}>
+                    <legend className="assessment-sr">
+                      Choose an answer for question {currentIndex + 1}
+                    </legend>
+                    {currentQuestion.options.map((option, optIdx) => {
+                      const selected = answers[currentQuestion.id] === option.id
+                      return (
+                        <label
+                          key={option.id}
+                          className={`exam-option-card ${selected ? 'exam-option-card--selected' : ''}`}
+                        >
+                          <input
+                            type="radio"
+                            name={currentQuestion.id}
+                            checked={selected}
+                            onChange={() => onAnswerChange(currentQuestion.id, option.id)}
+                          />
+                          <span className="exam-option-card__letter" aria-hidden="true">
+                            {OPTION_LETTERS[optIdx] ?? optIdx + 1}
+                          </span>
+                          <span className="exam-option-card__text">
+                            <InlineText text={option.text} />
+                          </span>
+                          <span className="exam-option-card__check" aria-hidden="true">
+                            {selected && (
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="16" height="16">
+                                <polyline points="20 6 9 17 4 12" />
+                              </svg>
+                            )}
+                          </span>
+                        </label>
+                      )
+                    })}
+                  </fieldset>
+                </div>
               </article>
             </div>
           ) : (
             <div className="exam-coding-split">
-              <section className="exam-coding-split__left" ref={codingPromptScrollRef} aria-labelledby={`${currentQuestion.id}-title`}>
-                <div className="exam-q-header">
-                  <div className="exam-q-meta">
-                    <span className="exam-q-number">Question {currentIndex + 1} of {questions.length}</span>
-                    <span className="exam-pill exam-pill--kind">{KIND_LABELS[currentQuestion.kind]}</span>
-                    <span className="exam-pill exam-pill--concept">
-                      {formatConceptLabel(currentQuestion.concept_id)}
-                    </span>
+              <section className="exam-coding-split__left" aria-labelledby={`${currentQuestion.id}-title`}>
+                <div className="exam-coding-split__header">
+                  <div className="exam-q-header">
+                    <div className="exam-q-meta">
+                      <span className="exam-q-number">Question {currentIndex + 1} of {questions.length}</span>
+                      <span className="exam-pill exam-pill--kind">{KIND_LABELS[currentQuestion.kind]}</span>
+                      <span className="exam-pill exam-pill--concept">
+                        {formatConceptLabel(currentQuestion.concept_id)}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className={`exam-flag-btn ${isFlagged ? 'exam-flag-btn--active' : ''}`}
+                      onClick={() => toggleFlag(currentQuestion.id)}
+                      aria-pressed={isFlagged}
+                    >
+                      <svg viewBox="0 0 24 24" fill={isFlagged ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" width="14" height="14" aria-hidden="true">
+                        <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                        <line x1="4" y1="22" x2="4" y2="15" />
+                      </svg>
+                      <span>{isFlagged ? 'Flagged' : 'Flag'}</span>
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className={`exam-flag-btn ${isFlagged ? 'exam-flag-btn--active' : ''}`}
-                    onClick={() => toggleFlag(currentQuestion.id)}
-                    aria-pressed={isFlagged}
-                  >
-                    <svg viewBox="0 0 24 24" fill={isFlagged ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" width="14" height="14" aria-hidden="true">
-                      <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
-                      <line x1="4" y1="22" x2="4" y2="15" />
-                    </svg>
-                    <span>{isFlagged ? 'Flagged' : 'Flag'}</span>
-                  </button>
                 </div>
 
-                <h1 id={`${currentQuestion.id}-title`} className="assessment-sr">
-                  Question {currentIndex + 1}: Python Coding
-                </h1>
+                <div className="exam-coding-split__body" ref={codingPromptScrollRef}>
+                  <h1 id={`${currentQuestion.id}-title`} className="assessment-sr">
+                    Question {currentIndex + 1}: Python Coding
+                  </h1>
 
-                {currentQuestion.function_name && (
-                  <div className="exam-coding-signature">
-                    <span>Function:</span>
-                    <code>{currentQuestion.function_name}</code>
-                  </div>
-                )}
+                  {currentQuestion.function_name && (
+                    <div className="exam-coding-signature">
+                      <span className="exam-coding-signature__label">Function</span>
+                      <code className="exam-coding-signature__code">{currentQuestion.function_name}()</code>
+                    </div>
+                  )}
 
-                <PromptRenderer prompt={currentQuestion.prompt} />
+                  <PromptRenderer prompt={currentQuestion.prompt} />
+                </div>
               </section>
 
               <section className="exam-coding-split__right" aria-label="Code editor">
@@ -469,21 +540,29 @@ export default function AssessmentExam({
                     value={answers[currentQuestion.id] ?? currentQuestion.starter_code ?? ''}
                     onChange={(v) => onAnswerChange(currentQuestion.id, v)}
                     filename={`${currentQuestion.function_name || 'solution'}.py`}
-                    onReset={() => handleResetCoding(currentQuestion)}
+                    onReset={isAnswered ? () => handleResetCoding(currentQuestion) : undefined}
+                    confirmReset
                     readOnly={busy}
                     autoFocus={false}
                     fillHeight
                     statusLabel={
                       isAnswered
-                        ? saveState || 'Edited · ready'
-                        : 'Not edited yet — edit code to record answer'
+                        ? saveState || 'Draft saved'
+                        : 'Starter code — edit to record answer'
                     }
                   />
                 </div>
 
-                <p className="exam-coding-note">
-                  No local execution during the exam — your function is graded on the server against hidden test cases upon submission.
-                </p>
+                <div className="exam-coding-note" role="note">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="16" x2="12" y2="12" />
+                    <line x1="12" y1="8" x2="12.01" y2="8" />
+                  </svg>
+                  <span>
+                    Graded on the server against hidden test cases after submission — local code execution is disabled during the exam.
+                  </span>
+                </div>
               </section>
             </div>
           )}
@@ -499,21 +578,25 @@ export default function AssessmentExam({
             onClick={() => goToQuestion(currentIndex - 1)}
             disabled={currentIndex === 0}
           >
-            ← Previous
-          </button>
-          <button
-            type="button"
-            className={`exam-btn exam-btn--ghost ${isFlagged ? 'exam-btn--flagged' : ''}`}
-            onClick={() => toggleFlag(currentQuestion.id)}
-          >
-            {isFlagged ? 'Unflag' : 'Flag'}
+            <span className="exam-btn__label-full">← Previous</span>
+            <span className="exam-btn__label-short">← Prev</span>
           </button>
         </div>
 
         <span className="exam-footer__shortcuts" aria-hidden="true">
-          {isCoding
-            ? '← / → switch question · F flag'
-            : '1–4 select option · ← / → switch question · F flag'}
+          {!isCoding && (
+            <>
+              <kbd className="exam-kbd">1–4</kbd>
+              <span>select</span>
+              <span className="exam-footer__dot">·</span>
+            </>
+          )}
+          <kbd className="exam-kbd">←</kbd>
+          <kbd className="exam-kbd">→</kbd>
+          <span>navigate</span>
+          <span className="exam-footer__dot">·</span>
+          <kbd className="exam-kbd">F</kbd>
+          <span>flag</span>
         </span>
 
         <div className="exam-footer__right">
@@ -523,7 +606,8 @@ export default function AssessmentExam({
             onClick={onSaveDraft}
             disabled={busy}
           >
-            Save draft
+            <span className="exam-btn__label-full">Save draft</span>
+            <span className="exam-btn__label-short">Save</span>
           </button>
           {currentIndex < questions.length - 1 ? (
             <button
@@ -531,7 +615,8 @@ export default function AssessmentExam({
               className="exam-btn exam-btn--primary"
               onClick={() => goToQuestion(currentIndex + 1)}
             >
-              Next question →
+              <span className="exam-btn__label-full">Next question →</span>
+              <span className="exam-btn__label-short">Next →</span>
             </button>
           ) : (
             <button
@@ -540,7 +625,8 @@ export default function AssessmentExam({
               onClick={() => setReviewOpen(true)}
               disabled={busy}
             >
-              Review &amp; Submit →
+              <span className="exam-btn__label-full">Review &amp; Submit →</span>
+              <span className="exam-btn__label-short">Submit →</span>
             </button>
           )}
         </div>

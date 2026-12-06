@@ -162,8 +162,12 @@ def test_submission_retry_history_and_immutable_result(api,monkeypatch):
     assert 'reference_solution' not in result.text and '"tests"' not in result.text
     assert client.post(path+'/submit',json={'answers':{}}).json()['score']==result.json()['score']
     assert client.put(path+'/draft',json={'answers':{}}).status_code==409
-    assert client.post('/api/assessments').json()['id']!=a['id']
-    assert len(client.get('/api/assessments').json()['assessments'])==2
+    assert conn.execute('SELECT level FROM users WHERE id=%s',(user,)).fetchone()['level']=='intermediate'
+    assert client.post('/api/assessments').status_code==409
+    hist = client.get('/api/assessments').json()
+    assert hist['unlocked'] is False and hist['promoted'] is True
+    assert len(hist['assessments'])==1
+    assert client.get(path).status_code==200
 
 
 def test_failed_test_keeps_beginner(api):
@@ -176,6 +180,11 @@ def test_failed_test_keeps_beginner(api):
     assert result.status_code==200,result.text
     assert result.json()['status']=='failed' and float(result.json()['score'])==0
     assert conn.execute('SELECT level FROM users WHERE id=%s',(user,)).fetchone()['level']=='beginner'
+    hist = client.get('/api/assessments').json()
+    assert hist['unlocked'] is True and hist['promoted'] is False
+    retake = client.post('/api/assessments')
+    assert retake.status_code==200 and retake.json()['id']!=a['id']
+    assert len(client.get('/api/assessments').json()['assessments'])==2
 
 def test_promotion_requires_pass_and_four_mastered_concepts(api):
     conn,client,user,lessons=api
@@ -317,3 +326,45 @@ def test_generate_retries_once_on_validation_error(monkeypatch):
     assert len(result) == 10
     assert len(calls) == 2
     assert 'previous_attempt_error' in calls[1]['input']
+
+
+@pytest.mark.parametrize('level', ['intermediate', 'advanced'])
+def test_promoted_user_cannot_create_or_unlock_assessment(monkeypatch, level):
+    class FakeResult:
+        def __init__(self, row=None, rows=None):
+            self._row = row
+            self._rows = rows if rows is not None else []
+
+        def fetchone(self):
+            return self._row
+
+        def fetchall(self):
+            return self._rows
+
+    class FakeConn:
+        def execute(self, query, _params=None):
+            if 'SELECT level FROM users' in query:
+                return FakeResult(row={'level': level})
+            return FakeResult(row=None, rows=[])
+
+    @contextmanager
+    def fake_connection():
+        yield FakeConn()
+
+    monkeypatch.setattr(service, 'connection', fake_connection)
+    monkeypatch.setattr(
+        service,
+        'eligibility',
+        lambda *_args: ([{'id': i, 'completed': True} for i in range(6)], True),
+    )
+    monkeypatch.setattr(service, 'count_mastered_concepts', lambda *_args: 4)
+
+    hist = service.history(offset=0, user_id='user-promoted')
+    assert hist['unlocked'] is False
+    assert hist['promoted'] is True
+    assert hist['completed_count'] == 6
+    assert hist['mastered_count'] == 4
+
+    with pytest.raises(HTTPException) as err:
+        service.create(user_id='user-promoted')
+    assert err.value.status_code == 409

@@ -19,7 +19,7 @@ export interface LearningPreferences {
 export class ApiError extends Error {
   status: number
   constructor(status: number) {
-    super(`Yêu cầu thất bại (${status}). Vui lòng thử lại.`)
+    super(`Request failed (${status}). Please try again.`)
     this.status = status
     this.name = 'ApiError'
   }
@@ -43,6 +43,11 @@ export interface ApiLesson {
   new_concepts: string[]
 }
 
+export interface ApiExerciseConcept {
+  id: string
+  name: string
+}
+
 export interface ApiExercise {
   id: number
   lesson_id: number
@@ -64,6 +69,7 @@ export interface ApiExercise {
   }
   hints: { level: 1 | 2 | 3; label: string; sublabel: string; content: string }[]
   tags: string[]
+  concepts?: ApiExerciseConcept[]
   course_id: number
   course_title: string
 }
@@ -360,6 +366,7 @@ export interface Assessment extends AssessmentSummary {
 }
 export interface AssessmentHistory {
   unlocked: boolean
+  promoted?: boolean
   completed_count: number
   mastered_count: number
   required_mastered?: number

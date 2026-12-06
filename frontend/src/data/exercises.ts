@@ -60,8 +60,12 @@ export interface ExerciseListItem {
   title: string
   difficulty: Difficulty
   tags: string[]
+  concepts?: { id: string; name: string }[]
   courseId: string
   courseTitle: string
+  functionName?: string
+  description?: string
+  testCaseCount?: number
 }
 
 // ----------------------------------------------------------------
@@ -556,15 +560,9 @@ EXERCISES.sort((left, right) => left.number - right.number)
 // Exercise list (lighter objects, for the list page)
 // ----------------------------------------------------------------
 
-export const EXERCISE_LIST: ExerciseListItem[] = EXERCISES.map((e) => ({
-  id: e.id,
-  number: e.number,
-  title: e.title,
-  difficulty: e.difficulty,
-  tags: e.tags,
-  courseId: e.courseId,
-  courseTitle: e.courseTitle,
-}))
+// ----------------------------------------------------------------
+// Exercise list summary metadata is appended after TEST_CASES below
+// ----------------------------------------------------------------
 
 // ----------------------------------------------------------------
 // Test cases per exercise id — with argsExpression for Pyodide runner
@@ -833,3 +831,16 @@ export const TEST_CASES: Record<string, TestCase[]> = {
   ],
 
 }
+
+export const EXERCISE_LIST: ExerciseListItem[] = EXERCISES.map((e) => ({
+  id: e.id,
+  number: e.number,
+  title: e.title,
+  difficulty: e.difficulty,
+  tags: e.tags,
+  courseId: e.courseId,
+  courseTitle: e.courseTitle,
+  functionName: e.functionName,
+  description: e.description,
+  testCaseCount: TEST_CASES[String(e.id)]?.length ?? e.examples.length,
+}))

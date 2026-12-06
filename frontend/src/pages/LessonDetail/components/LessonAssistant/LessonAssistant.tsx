@@ -26,8 +26,8 @@ export default function LessonAssistant({
   const [messages, setMessages] = useState<ChatMessage[]>(() => [{
     id: 'lesson-welcome',
     sender: 'assistant',
-    paragraphs: [`Xin chào! Mình có thể giúp bạn với bài học “${currentLessonTopic}”. Hãy hỏi về nội dung hoặc gửi phần Code challenge bạn đang làm nhé.`],
-    timestamp: 'TODAY',
+    paragraphs: [`Ask about any concept in "${currentLessonTopic}" or the code challenge below.`],
+    timestamp: 'Now',
     feedbackGiven: null,
   }])
   const [inputValue, setInputValue] = useState('')
@@ -103,15 +103,16 @@ export default function LessonAssistant({
       setMessages((prev) => [...prev, { id: `asst-${Date.now()}`, sender: 'assistant', paragraphs: [notice], timestamp: 'Just now', feedbackGiven: null }])
     }).finally(() => setIsTyping(false))
   }, [inputValue, isTyping, currentLessonTopic, lessonDescription, lessonId, challengeContext])
+
   // Keep a stable ref to handleSend so the externalPrompt effect never
   // needs handleSend as a dependency (avoids an infinite re-trigger loop
-  // caused by isTyping toggling → handleSend recreation → effect re-runs).
+  // caused by isTyping toggling -> handleSend recreation -> effect re-runs).
   const handleSendRef = useRef(handleSend)
   useEffect(() => {
     handleSendRef.current = handleSend
   })
 
-  // Handle external hint request (e.g. from "Ask AI for a hint →" in the embedded challenge).
+  // Handle external hint request (e.g. from "Ask AI for a hint ->" in the embedded challenge).
   // We track the last prompt we already sent so clicking the same challenge button
   // twice in a row still only fires once.
   const lastExternalPromptRef = useRef<string | undefined>(undefined)
@@ -125,20 +126,23 @@ export default function LessonAssistant({
     }
   }, [externalPrompt])
 
-  const handleFeedback = (messageId: string, feedback: 'yes' | 'no') => {
-    setMessages((prev) =>
-      prev.map((m) =>
-        m.id === messageId ? { ...m, feedbackGiven: feedback } : m
-      )
-    )
-  }
-
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
       handleSend()
     }
   }
+
+  useEffect(() => {
+    if (!isOpenOnMobile || !onCloseMobile) return
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile()
+    }
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [isOpenOnMobile, onCloseMobile])
+
+  const activeContextName = challengeContext ? challengeContext.title : currentLessonTopic
 
   return (
     <>
@@ -185,6 +189,7 @@ export default function LessonAssistant({
                 strokeLinejoin="round"
                 width="18"
                 height="18"
+                aria-hidden="true"
               >
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
@@ -193,15 +198,11 @@ export default function LessonAssistant({
           )}
         </div>
 
-        {/* Lesson Context Card */}
-        <div className="lesson-assistant__context-card">
-          <span className="lesson-assistant__context-label">Learning with you</span>
-          <h3 className="lesson-assistant__context-title">
-            {currentLessonTopic}
-          </h3>
-          <p className="lesson-assistant__context-subtitle">
-            I can see the lesson you're working on.
-          </p>
+        {/* Compact Context Strip */}
+        <div className="lesson-assistant__context-strip" title={activeContextName}>
+          <span className="lesson-assistant__context-dot" aria-hidden="true" />
+          <span className="lesson-assistant__context-key">Context:</span>
+          <span className="lesson-assistant__context-val">{activeContextName}</span>
         </div>
 
         {/* Conversation Area */}
@@ -223,8 +224,8 @@ export default function LessonAssistant({
                 <div className="lesson-assistant__asst-content">
                   {/* Assistant name/badge */}
                   <div className="lesson-assistant__asst-badge">
-                    <span className="lesson-assistant__asst-avatar-mini">AI</span>
-                    <span className="lesson-assistant__asst-name">Loop assistant</span>
+                    <span className="lesson-assistant__asst-avatar-mini" aria-hidden="true">AI</span>
+                    <span className="lesson-assistant__asst-name">Lesson assistant</span>
                   </div>
 
                   {/* Heading & paragraphs */}
@@ -277,55 +278,29 @@ export default function LessonAssistant({
                   {msg.closing && (
                     <p className="lesson-assistant__asst-closing">{msg.closing}</p>
                   )}
-
-                  {/* Feedback row */}
-                  <div className="lesson-assistant__feedback">
-                    <span className="lesson-assistant__feedback-label">
-                      {msg.feedbackGiven ? 'Thanks for the feedback!' : 'Was this helpful?'}
-                    </span>
-                    {!msg.feedbackGiven && (
-                      <div className="lesson-assistant__feedback-actions">
-                        <button
-                          type="button"
-                          className="lesson-assistant__feedback-btn"
-                          onClick={() => handleFeedback(msg.id, 'yes')}
-                        >
-                          Yes
-                        </button>
-                        <span>/</span>
-                        <button
-                          type="button"
-                          className="lesson-assistant__feedback-btn"
-                          onClick={() => handleFeedback(msg.id, 'no')}
-                        >
-                          Not quite
-                        </button>
-                      </div>
-                    )}
-                  </div>
                 </div>
               )}
             </div>
           ))}
 
           {isTyping && (
-            <div className="lesson-assistant__typing">
+            <div className="lesson-assistant__typing" role="status" aria-label="Assistant is typing">
               <span className="lesson-assistant__typing-dot" />
               <span className="lesson-assistant__typing-dot" />
               <span className="lesson-assistant__typing-dot" />
             </div>
           )}
-
         </div>
 
         {/* Quick Actions (Keep exploring) */}
         <div className="lesson-assistant__quick-actions">
-          <span className="lesson-assistant__quick-label">KEEP EXPLORING</span>
+          <span className="lesson-assistant__quick-label">Keep exploring</span>
           <div className="lesson-assistant__quick-btns">
             <button
               type="button"
               className="lesson-assistant__quick-btn"
               onClick={() => handleSend('Explain another way')}
+              disabled={isTyping}
             >
               Explain another way
             </button>
@@ -333,6 +308,7 @@ export default function LessonAssistant({
               type="button"
               className="lesson-assistant__quick-btn"
               onClick={() => handleSend('Give me a hint')}
+              disabled={isTyping}
             >
               Give me a hint
             </button>
@@ -347,12 +323,12 @@ export default function LessonAssistant({
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask about this lesson..."
+            placeholder="Ask about this lesson…"
             aria-label="Ask about this lesson"
           />
           <div className="lesson-assistant__input-footer">
-            <span className="lesson-assistant__context-badge">
-              Lesson context included
+            <span className="lesson-assistant__composer-hint">
+              Enter to send · Shift+Enter for new line
             </span>
             <button
               type="button"
@@ -370,6 +346,7 @@ export default function LessonAssistant({
                 strokeLinejoin="round"
                 width="14"
                 height="14"
+                aria-hidden="true"
               >
                 <line x1="12" y1="19" x2="12" y2="5" />
                 <polyline points="5 12 12 5 19 12" />

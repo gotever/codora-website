@@ -96,14 +96,20 @@ export default function AssessmentReport({
             <Link to="/profile" className="exam-btn exam-btn--ghost exam-btn--sm">
               Learner profile
             </Link>
-            <button
-              type="button"
-              className="exam-btn exam-btn--primary exam-btn--sm"
-              onClick={onCreateNew}
-              disabled={busy}
-            >
-              {busy ? 'Creating…' : 'Start new test'}
-            </button>
+            {user.level === 'beginner' ? (
+              <button
+                type="button"
+                className="exam-btn exam-btn--primary exam-btn--sm"
+                onClick={onCreateNew}
+                disabled={busy}
+              >
+                {busy ? 'Creating…' : 'Start new test'}
+              </button>
+            ) : (
+              <Link to="/learning" className="exam-btn exam-btn--primary exam-btn--sm">
+                Continue learning
+              </Link>
+            )}
           </div>
         </div>
       </header>
@@ -121,11 +127,11 @@ export default function AssessmentReport({
                 {passed ? 'Assessment passed' : 'Needs practice'}
               </span>
               <h1 id="scorecard-heading">
-                {passed ? 'Great job — passing score achieved' : 'Keep practicing — review your explanations below'}
+                {passed ? 'Passing score achieved' : 'Review your answers below'}
               </h1>
               <p>
-                {user.level === 'intermediate'
-                  ? 'Your learner level is Intermediate.'
+                {user.level !== 'beginner'
+                  ? `Your learner level is ${user.level.charAt(0).toUpperCase() + user.level.slice(1)}.`
                   : passed
                   ? 'Assessment requirement met (8/10). Master four concepts in exercises to complete your promotion to Intermediate.'
                   : 'You need at least 8/10 to pass. Review the concepts below, practice in exercises, and retake when ready.'}
@@ -158,6 +164,7 @@ export default function AssessmentReport({
                     key={c.id}
                     className={`exam-concept-chip ${allGood ? 'exam-concept-chip--ok' : 'exam-concept-chip--warn'}`}
                   >
+                    <span className="exam-concept-chip__dot" aria-hidden="true" />
                     <span className="exam-concept-chip__name">{formatConceptLabel(c.id)}</span>
                     <strong className="exam-concept-chip__score">
                       {c.correct}/{c.total}
@@ -182,6 +189,7 @@ export default function AssessmentReport({
                   className={`exam-report__jump-pill ${ok ? 'exam-report__jump-pill--ok' : 'exam-report__jump-pill--err'}`}
                   aria-label={`Jump to question ${idx + 1}, ${ok ? 'correct' : 'incorrect'}`}
                 >
+                  <span className="exam-report__jump-dot" aria-hidden="true" />
                   <span>Q{idx + 1}</span>
                 </button>
               )
@@ -228,85 +236,89 @@ export default function AssessmentReport({
                   className={`exam-review-card ${ok ? 'exam-review-card--ok' : 'exam-review-card--err'}`}
                   aria-labelledby={`${q.id}-report-title`}
                 >
-                  <div className="exam-q-header">
-                    <div className="exam-q-meta">
-                      <span className="exam-q-number" id={`${q.id}-report-title`}>
-                        Question {index + 1}
-                      </span>
-                      <span className="exam-pill exam-pill--kind">{KIND_LABELS[q.kind]}</span>
-                      <span className="exam-pill exam-pill--concept">
-                        {formatConceptLabel(q.concept_id)}
-                      </span>
-                    </div>
-                    <div className="exam-review-card__result">
-                      <span className={`exam-status-pill ${ok ? 'exam-status-pill--passed' : 'exam-status-pill--failed'}`}>
-                        {ok ? 'Correct · 1/1' : 'Incorrect · 0/1'}
-                      </span>
-                      {q.kind === 'coding' && res?.total !== undefined && (
-                        <span className="exam-review-card__tests">
-                          {res.passed ?? 0}/{res.total} tests passed
+                  <div className="exam-review-card__header">
+                    <div className="exam-q-header">
+                      <div className="exam-q-meta">
+                        <span className="exam-q-number" id={`${q.id}-report-title`}>
+                          Question {index + 1}
                         </span>
-                      )}
+                        <span className="exam-pill exam-pill--kind">{KIND_LABELS[q.kind]}</span>
+                        <span className="exam-pill exam-pill--concept">
+                          {formatConceptLabel(q.concept_id)}
+                        </span>
+                      </div>
+                      <div className="exam-review-card__result">
+                        <span className={`exam-status-pill ${ok ? 'exam-status-pill--passed' : 'exam-status-pill--failed'}`}>
+                          {ok ? 'Correct · 1/1' : 'Incorrect · 0/1'}
+                        </span>
+                        {q.kind === 'coding' && res?.total !== undefined && (
+                          <span className="exam-review-card__tests">
+                            {res.passed ?? 0}/{res.total} tests passed
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
 
-                  <PromptRenderer prompt={q.prompt} />
+                  <div className="exam-review-card__body">
+                    <PromptRenderer prompt={q.prompt} />
 
-                  {q.kind === 'coding' ? (
-                    <div className="exam-report__editor">
-                      <WorkspaceCodeEditor
-                        key={q.id}
-                        value={userChoice ?? q.starter_code ?? ''}
-                        onChange={() => {}}
-                        filename={`${q.function_name || 'solution'}.py`}
-                        readOnly
-                        autoFocus={false}
-                        statusLabel="Submitted answer"
-                      />
-                    </div>
-                  ) : (
-                    <div className="exam-report__options">
-                      {q.options.map((option, optIdx) => {
-                        const isCorrectOption = q.correct_option_id === option.id
-                        const isUserChoice = userChoice === option.id
-                        const optionClass = isCorrectOption
-                          ? 'exam-report-option--correct'
-                          : isUserChoice
-                          ? 'exam-report-option--wrong'
-                          : ''
+                    {q.kind === 'coding' ? (
+                      <div className="exam-report__editor">
+                        <WorkspaceCodeEditor
+                          key={q.id}
+                          value={userChoice ?? q.starter_code ?? ''}
+                          onChange={() => {}}
+                          filename={`${q.function_name || 'solution'}.py`}
+                          readOnly
+                          autoFocus={false}
+                          statusLabel="Submitted answer"
+                        />
+                      </div>
+                    ) : (
+                      <div className="exam-report__options">
+                        {q.options.map((option, optIdx) => {
+                          const isCorrectOption = q.correct_option_id === option.id
+                          const isUserChoice = userChoice === option.id
+                          const optionClass = isCorrectOption
+                            ? 'exam-report-option--correct'
+                            : isUserChoice
+                            ? 'exam-report-option--wrong'
+                            : ''
 
-                        return (
-                          <div key={option.id} className={`exam-report-option ${optionClass}`}>
-                            <span className="exam-option-card__letter" aria-hidden="true">
-                              {OPTION_LETTERS[optIdx] ?? optIdx + 1}
-                            </span>
-                            <span className="exam-option-card__text">
-                              <InlineText text={option.text} />
-                            </span>
-                            {isCorrectOption && (
-                              <span className="exam-report-option__tag exam-report-option__tag--ok">
-                                Correct answer
+                          return (
+                            <div key={option.id} className={`exam-report-option ${optionClass}`}>
+                              <span className="exam-option-card__letter" aria-hidden="true">
+                                {OPTION_LETTERS[optIdx] ?? optIdx + 1}
                               </span>
-                            )}
-                            {!isCorrectOption && isUserChoice && (
-                              <span className="exam-report-option__tag exam-report-option__tag--err">
-                                Your answer
+                              <span className="exam-option-card__text">
+                                <InlineText text={option.text} />
                               </span>
-                            )}
-                          </div>
-                        )
-                      })}
-                    </div>
-                  )}
+                              {isCorrectOption && (
+                                <span className="exam-report-option__tag exam-report-option__tag--ok">
+                                  Correct answer
+                                </span>
+                              )}
+                              {!isCorrectOption && isUserChoice && (
+                                <span className="exam-report-option__tag exam-report-option__tag--err">
+                                  Your answer
+                                </span>
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )}
 
-                  {q.explanation && (
-                    <div className="exam-explanation">
-                      <strong>Explanation</strong>
-                      <p>
-                        <InlineText text={q.explanation} />
-                      </p>
-                    </div>
-                  )}
+                    {q.explanation && (
+                      <div className="exam-explanation">
+                        <strong>Explanation</strong>
+                        <p>
+                          <InlineText text={q.explanation} />
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 </article>
               )
             })}

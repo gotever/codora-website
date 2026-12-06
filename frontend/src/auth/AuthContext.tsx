@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { startTransition, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { fetchCurrentUser, login as loginRequest, logout as logoutRequest, register as registerRequest, type AuthUser } from '../lib/api'
 import { AuthContext } from './authContextValue'
 
@@ -26,9 +26,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await fetchCurrentUser())
   }, [])
 
-  const logout = useCallback(async () => {
+  const logout = useCallback(async (onComplete?: () => void) => {
     await logoutRequest()
-    setUser(null)
+    startTransition(() => {
+      onComplete?.()
+      setUser(null)
+    })
   }, [])
 
   const value = useMemo(() => ({ user, loading, login, register, logout, refresh }), [user, loading, login, register, logout, refresh])

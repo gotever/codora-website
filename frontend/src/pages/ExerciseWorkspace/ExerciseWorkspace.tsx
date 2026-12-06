@@ -3,6 +3,14 @@ import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
 import { EXERCISES, TEST_CASES, type Exercise, type TestCase } from '../../data/exercises'
 import { ApiError, fetchExercise, fetchExerciseSubmissions, fetchExerciseWorkspace, fetchExercises, fetchProgress, saveExerciseWorkspace, saveProgress, submitExercise, type ApiExercise, type ApiSubmissionHistoryEntry, type SubmitResult } from '../../lib/api'
 import { useAuth } from '../../auth/useAuth'
+import { sanitizeHtml } from '../../lib/sanitizeHtml'
+import { usePyodide, type PyodideResult } from '../../hooks/usePyodide'
+import ProblemDescription from './components/ProblemDescription/ProblemDescription'
+import ProgressiveHints from './components/ProgressiveHints/ProgressiveHints'
+import WorkspaceCodeEditor from './components/WorkspaceCodeEditor/WorkspaceCodeEditor'
+import ExecutionPanel from './components/ExecutionPanel/ExecutionPanel'
+import AITutorPanel from './components/AITutorPanel/AITutorPanel'
+import './ExerciseWorkspace.css'
 
 const CONSECUTIVE_ERRORS_KEY = 'codora:consecutive-errors'
 
@@ -112,104 +120,81 @@ function mapSubmissionHistoryEntry(entry: ApiSubmissionHistoryEntry): Submission
     time: new Date(entry.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }),
     status: entry.status,
     runtime: `${entry.runtime_ms} ms`,
-    memory: 'Backend runner',
+    memory: 'Server graded',
     code: entry.code,
   }
 }
-import { sanitizeHtml } from '../../lib/sanitizeHtml'
-import { usePyodide, type PyodideResult } from '../../hooks/usePyodide'
-import ProblemDescription from './components/ProblemDescription/ProblemDescription'
-import ProgressiveHints from './components/ProgressiveHints/ProgressiveHints'
-import WorkspaceCodeEditor from './components/WorkspaceCodeEditor/WorkspaceCodeEditor'
-import ExecutionPanel from './components/ExecutionPanel/ExecutionPanel'
-import AITutorPanel from './components/AITutorPanel/AITutorPanel'
-import './ExerciseWorkspace.css'
 
-export default function ExerciseWorkspace() {
-  const { id } = useParams<{ id: string }>()
+function normalizeForComparison(value: string): string {
+  const v = value.trim()
+  if (v === 'None') return 'None'
+  if ((v.startsWith("'") && v.endsWith("'")) || (v.startsWith('"') && v.endsWith('"'))) {
+    return v.slice(1, -1)
+  }
+  return v
+}
+
+interface ExerciseWorkspaceSessionProps {
+  exercise: Exercise
+  testCases: TestCase[]
+  apiExerciseId?: number
+  prevExerciseId?: string | number | null
+  nextExerciseId?: string | number | null
+  storageOwnerId: string
+  userId?: string
+  refreshAuth: () => Promise<unknown>
+  pyodideLoading: boolean
+  pyodideError: string | null
+  isReady: boolean
+  runTestCase: (code: string, functionName: string, argsExpression: string) => Promise<PyodideResult>
+}
+
+function ExerciseWorkspaceSession({
+  exercise,
+  testCases,
+  apiExerciseId,
+  prevExerciseId,
+  nextExerciseId,
+  storageOwnerId,
+  userId,
+  refreshAuth,
+  pyodideLoading,
+  pyodideError,
+  isReady,
+  runTestCase,
+}: ExerciseWorkspaceSessionProps) {
   const navigate = useNavigate()
   const location = useLocation()
-  const { user, refresh } = useAuth()
-  const storageOwnerId = user?.id ?? 'guest'
-  const { isLoading: pyodideLoading, loadError: pyodideError, runTestCase, isReady } = usePyodide()
-  const [apiExercise, setApiExercise] = useState<ApiExercise | null>(null)
-  const [apiExercises, setApiExercises] = useState<ApiExercise[]>([])
 
-  useEffect(() => {
-    if (!id) return
-    let active = true
-    Promise.all([fetchExercise(id), fetchExercises()]).then(([record, records]) => {
-      if (active) {
-        setApiExercise(record)
-        setApiExercises(records)
-      }
-    }).catch(() => {
-      if (active) setApiExercise(null)
-    })
-    return () => { active = false }
-  }, [id])
-
-  // Find current exercise by id or fallback to default
-  const fallbackExercise = useMemo(() => {
-    if (apiExercise) {
-      return EXERCISES.find((item) => item.filename === apiExercise.test_cases.filename) ?? EXERCISES[0]
-    }
-    return EXERCISES.find((item) => String(item.id) === id) ?? EXERCISES[0]
-  }, [id, apiExercise])
-
-  const exercise: Exercise = useMemo(() => {
-    const fallback = fallbackExercise
-    if (!apiExercise) return fallback
-    return {
-      ...fallback,
-      id: apiExercise.id,
-      title: apiExercise.title,
-      difficulty: apiExercise.difficulty,
-      tags: apiExercise.tags,
-      description: sanitizeHtml(apiExercise.description),
-      functionName: apiExercise.function_name,
-      functionSignature: apiExercise.test_cases.functionSignature ?? fallback.functionSignature,
-      examples: apiExercise.test_cases.examples ?? fallback.examples,
-      constraints: apiExercise.test_cases.constraints ?? fallback.constraints,
-      hints: apiExercise.hints ?? fallback.hints,
-      initialCode: apiExercise.starter_code,
-      number: apiExercise.test_cases.number ?? fallback.number,
-      total: apiExercise.test_cases.total ?? fallback.total,
-      filename: apiExercise.test_cases.filename ?? fallback.filename,
-      courseId: apiExercise.test_cases.courseId ?? fallback.courseId,
-      courseTitle: apiExercise.test_cases.courseTitle ?? fallback.courseTitle,
-      relatedLesson: fallback.relatedLesson
-        ? { ...fallback.relatedLesson, to: `/lessons/${apiExercise.lesson_id}` }
-        : undefined,
-    }
-  }, [fallbackExercise, apiExercise])
-
-  const orderedApiExercises = apiExercises.slice().sort((left, right) => left.test_cases.number - right.test_cases.number)
-  const currentApiIndex = apiExercise ? orderedApiExercises.findIndex((item) => item.id === apiExercise.id) : -1
-  const currentStaticIndex = EXERCISES.findIndex((item) => String(item.id) === String(exercise.id))
-  const prevExercise = apiExercise
-    ? currentApiIndex > 0 ? orderedApiExercises[currentApiIndex - 1] : null
-    : currentStaticIndex > 0 ? EXERCISES[currentStaticIndex - 1] : null
-  const nextExercise = apiExercise
-    ? currentApiIndex >= 0 && currentApiIndex < orderedApiExercises.length - 1 ? orderedApiExercises[currentApiIndex + 1] : null
-    : currentStaticIndex >= 0 && currentStaticIndex < EXERCISES.length - 1 ? EXERCISES[currentStaticIndex + 1] : null
-
-  // State
   const [leftTab, setLeftTab] = useState<'description' | 'hints' | 'submissions'>('description')
-  const [executionTab, setExecutionTab] = useState<'testcases' | 'output'>('testcases')
-  const [code, setCode] = useState<string>(exercise.initialCode)
+  const [executionTab, setExecutionTab] = useState<'testcases' | 'output'>(() =>
+    readStoredWorkspace(exercise.id, storageOwnerId)?.latest_run_result ? 'output' : 'testcases'
+  )
+  const [code, setCode] = useState<string>(
+    () => readStoredWorkspace(exercise.id, storageOwnerId)?.draft_code ?? exercise.initialCode
+  )
+  const [latestRunCode, setLatestRunCode] = useState<string | null>(
+    () => readStoredWorkspace(exercise.id, storageOwnerId)?.latest_run_code ?? null
+  )
+  const [runResult, setRunResult] = useState<ExerciseRunResult>(
+    () => readStoredWorkspace(exercise.id, storageOwnerId)?.latest_run_result ?? { status: 'idle' }
+  )
   const [isRunning, setIsRunning] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isExerciseCompleted, setIsExerciseCompleted] = useState(false)
   const [isAITutorOpen, setIsAITutorOpen] = useState(false)
   const [nudgeAccordionOpen, setNudgeAccordionOpen] = useState(false)
 
+  const codeEditedRef = useRef(false)
+  const [workspaceRestoredExerciseId, setWorkspaceRestoredExerciseId] = useState<number | null>(null)
+  const [workspaceSyncExerciseId, setWorkspaceSyncExerciseId] = useState<number | null>(null)
+
   useEffect(() => {
     let active = true
     fetchProgress().then((progress) => {
       if (!active) return
       setIsExerciseCompleted(progress.some((item) =>
-        item.item_type === 'exercise' && item.item_id === String(exercise.id) && item.status === 'completed',
+        item.item_type === 'exercise' && String(item.item_id) === String(exercise.id) && item.status === 'completed',
       ))
     }).catch(() => {
       if (active) setIsExerciseCompleted(false)
@@ -217,43 +202,18 @@ export default function ExerciseWorkspace() {
     return () => { active = false }
   }, [exercise.id])
 
-  // Test cases for this exercise
-  const testCases: TestCase[] = apiExercise?.test_cases.runner ?? TEST_CASES[String(fallbackExercise.id)] ?? TEST_CASES['sum-of-even-numbers']
-
-  // Execution result state
-  const [runResult, setRunResult] = useState<ExerciseRunResult>({ status: 'idle' })
-  const [latestRunCode, setLatestRunCode] = useState<string | null>(null)
-  const codeEditedRef = useRef(false)
-  const activeWorkspaceExerciseIdRef = useRef<string | null>(null)
-  const activeWorkspaceOwnerIdRef = useRef<string | null>(null)
-  const [workspaceRestoredExerciseId, setWorkspaceRestoredExerciseId] = useState<number | null>(null)
-  const [workspaceSyncExerciseId, setWorkspaceSyncExerciseId] = useState<number | null>(null)
-
   useEffect(() => {
     let active = true
     const exerciseId = String(exercise.id)
     const numericExerciseId = getProgressExerciseId(exercise.id)
     const stored = readStoredWorkspace(exerciseId, storageOwnerId)
-    const isNewWorkspace = activeWorkspaceExerciseIdRef.current !== exerciseId || activeWorkspaceOwnerIdRef.current !== storageOwnerId
-    if (isNewWorkspace) {
-      activeWorkspaceExerciseIdRef.current = exerciseId
-      activeWorkspaceOwnerIdRef.current = storageOwnerId
-      codeEditedRef.current = false
-      setCode(stored?.draft_code ?? exercise.initialCode)
-      setLatestRunCode(stored?.latest_run_code ?? null)
-      setRunResult(stored?.latest_run_result ?? { status: 'idle' })
-      setExecutionTab(stored?.latest_run_result ? 'output' : 'testcases')
-      setIsExerciseCompleted(false)
-    }
-    setWorkspaceRestoredExerciseId(null)
-    setWorkspaceSyncExerciseId(null)
 
     const finishRestore = () => {
       if (active && numericExerciseId !== null) setWorkspaceRestoredExerciseId(numericExerciseId)
     }
 
     if (numericExerciseId === null) {
-      finishRestore()
+      Promise.resolve().then(finishRestore)
       return () => { active = false }
     }
 
@@ -281,7 +241,7 @@ export default function ExerciseWorkspace() {
     }).catch(() => undefined).finally(finishRestore)
 
     return () => { active = false }
-  }, [exercise.id, exercise.initialCode, storageOwnerId])
+  }, [exercise.id, storageOwnerId])
 
   useEffect(() => {
     const exerciseId = getProgressExerciseId(exercise.id)
@@ -325,7 +285,6 @@ export default function ExerciseWorkspace() {
     exerciseId: number
     type: 'sign-in' | 'load'
   } | null>(null)
-  const apiExerciseId = apiExercise?.id
   const isLoadingSubmissionHistory = apiExerciseId !== undefined && loadedSubmissionExerciseId !== apiExerciseId
   const submissionHistoryErrorType = submissionHistoryError && submissionHistoryError.exerciseId === apiExerciseId
     ? submissionHistoryError.type
@@ -353,12 +312,9 @@ export default function ExerciseWorkspace() {
     return () => { active = false }
   }, [apiExerciseId, storageOwnerId])
 
-  // Reset code handler
   const handleResetCode = () => {
-    if (window.confirm('Reset code to the original starter template?')) {
-      codeEditedRef.current = true
-      setCode(exercise.initialCode)
-    }
+    codeEditedRef.current = true
+    setCode(exercise.initialCode)
   }
 
   const handleCodeChange = (nextCode: string) => {
@@ -373,25 +329,6 @@ export default function ExerciseWorkspace() {
     })
   }
 
-  /**
-   * Normalize a Python repr value for comparison.
-   * Handles quoting differences: Python uses single quotes by default for strings,
-   * but our expected output might use double quotes.
-   */
-  function normalizeForComparison(value: string): string {
-    let v = value.trim()
-    // Python's repr returns 'None' for None
-    if (v === 'None') return 'None'
-    // Normalize string quoting: remove outer quotes and compare the inner content
-    if ((v.startsWith("'") && v.endsWith("'")) || (v.startsWith('"') && v.endsWith('"'))) {
-      return v.slice(1, -1)
-    }
-    return v
-  }
-
-  /**
-   * Run a single test case through Pyodide and return the result.
-   */
   async function executeTestCase(tc: TestCase): Promise<{
     caseId: string
     passed: boolean
@@ -403,7 +340,7 @@ export default function ExerciseWorkspace() {
       const result: PyodideResult = await runTestCase(
         code,
         exercise.functionName,
-        tc.argsExpression
+        tc.argsExpression,
       )
 
       if (!result.success) {
@@ -427,18 +364,18 @@ export default function ExerciseWorkspace() {
         actualOutput: actualValue,
         executionTime: result.executionTime,
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unknown error'
       return {
         caseId: tc.id,
         passed: false,
-        actualOutput: err?.message || 'Unknown error',
-        error: err?.message || 'Unknown error',
+        actualOutput: message,
+        error: message,
         executionTime: 0,
       }
     }
   }
 
-  // Run code — execute all test cases with real Python
   const handleRun = async () => {
     if (!isReady) return
 
@@ -462,7 +399,7 @@ export default function ExerciseWorkspace() {
     if (progressExerciseId !== null && totalCount > 0) {
       const exerciseCompleted = allPassed || isExerciseCompleted
       void saveProgress(progressExerciseId, 'exercise', exerciseCompleted ? 'completed' : 'in_progress', passedCount / totalCount * 10)
-        .then(() => { if (exerciseCompleted && user) void refresh() })
+        .then(() => { if (exerciseCompleted && userId) void refreshAuth() })
         .catch(() => undefined)
     }
 
@@ -478,7 +415,7 @@ export default function ExerciseWorkspace() {
           }`,
       stdout: results.map((r) => {
         const tc = testCases.find((t) => t.id === r.caseId)
-        return `${tc?.label}: ${r.passed ? '✓ PASS' : '✗ FAIL'} → ${r.actualOutput} (${r.executionTime}ms)`
+        return `${tc?.label}: ${r.passed ? 'PASS' : 'FAIL'} → ${r.actualOutput} (${r.executionTime}ms)`
       }).join('\n'),
       summary: {
         label: allPassed ? 'Accepted' : 'Wrong Answer',
@@ -499,17 +436,16 @@ export default function ExerciseWorkspace() {
     setIsRunning(false)
   }
 
-  // Submit code to the backend runner; fall back to browser evaluation when it is unavailable.
   const handleSubmit = async () => {
     setIsSubmitting(true)
-    setRunResult({ status: 'running', message: 'Submitting solution to backend runner…' })
+    setRunResult({ status: 'running', message: 'Grading your solution…' })
 
     try {
       const result: SubmitResult = await submitExercise(String(exercise.id), code)
       const allPassed = result.status === 'Accepted'
       if (allPassed) {
         setIsExerciseCompleted(true)
-        if (user) void refresh()
+        if (userId) void refreshAuth()
       }
       updateConsecutiveErrorSession(allPassed)
       const details = [`Status: ${result.status}`, `Passed: ${result.passed_count}/${result.total_count} test cases`, `Runtime: ${result.runtime_ms} ms`]
@@ -562,7 +498,7 @@ export default function ExerciseWorkspace() {
         time: 'Just now',
         status: allPassed ? 'Accepted' : 'Wrong Answer',
         runtime: `${result.runtime_ms} ms`,
-        memory: 'Backend runner',
+        memory: 'Server graded',
         code,
       }, ...previous])
       void fetchExerciseSubmissions(Number(exercise.id)).then((history) => {
@@ -577,7 +513,7 @@ export default function ExerciseWorkspace() {
         setRunResult({
           status: 'error',
           operation: 'submit',
-          message: 'Backend runner is unavailable and Python runtime is still loading. Please start the backend or wait for Pyodide.',
+          message: 'Grading service is unavailable while the Python runtime is still loading. Please try again in a moment.',
           summary: { label: 'Runner unavailable' },
         })
         return
@@ -606,7 +542,7 @@ export default function ExerciseWorkspace() {
           : `Submission failed: ${passedCount}/${totalCount} test cases passed.`,
         stdout: results.map((result) => {
           const testCase = testCases.find((item) => item.id === result.caseId)
-          return `${testCase?.label}: ${result.passed ? '✓ PASS' : '✗ FAIL'} → ${result.actualOutput} (${result.executionTime}ms)`
+          return `${testCase?.label}: ${result.passed ? 'PASS' : 'FAIL'} → ${result.actualOutput} (${result.executionTime}ms)`
         }).join('\n'),
         summary: {
           label: allPassed ? 'Accepted (Browser)' : 'Wrong Answer (Browser)',
@@ -647,46 +583,14 @@ export default function ExerciseWorkspace() {
 
   return (
     <div className="workspace">
-      {/* 1. Workspace Subheader / Breadcrumbs & Navigation Bar */}
+      {/* 1. Full-width Workspace Toolbar */}
       <nav
-        className={`workspace__breadcrumb-bar ${isAITutorOpen ? 'workspace__breadcrumb-bar--tutor-open' : ''}`}
+        className={`workspace__toolbar ${isAITutorOpen ? 'workspace__toolbar--tutor-open' : ''}`}
         aria-label="Exercise navigation"
       >
-        <div className="workspace__breadcrumbs">
-          <Link to="/exercises" className="workspace__back-link">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              width="15"
-              height="15"
-              aria-hidden="true"
-            >
-              <line x1="19" y1="12" x2="5" y2="12" />
-              <polyline points="12 19 5 12 12 5" />
-            </svg>
-            <span>All exercises</span>
-          </Link>
-          <span className="workspace__breadcrumb-slash">/</span>
-          <span className="workspace__course-name">{exercise.courseTitle}</span>
-        </div>
-
-        <div className="workspace__pagination">
-          <span className="workspace__exercise-count">
-            Exercise {String(exercise.number).padStart(2, '0')} of {exercise.total}
-          </span>
-          {isExerciseCompleted && <span className="workspace__completed-badge">✓ Completed</span>}
-          <div className="workspace__nav-btns">
-            <button
-              type="button"
-              className="workspace__nav-btn"
-              disabled={!prevExercise}
-              onClick={() => prevExercise && navigate(`/exercises/${prevExercise.id}`)}
-              aria-label="Previous exercise"
-            >
+        <div className="workspace__toolbar-inner">
+          <div className="workspace__breadcrumbs">
+            <Link to="/exercises" className="workspace__back-link">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -698,33 +602,22 @@ export default function ExerciseWorkspace() {
                 height="14"
                 aria-hidden="true"
               >
-                <polyline points="15 18 9 12 15 6" />
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
               </svg>
-              <span>Previous</span>
-            </button>
-            <button
-              type="button"
-              className="workspace__nav-btn"
-              disabled={!nextExercise}
-              onClick={() => nextExercise && navigate(`/exercises/${nextExercise.id}`)}
-              aria-label="Next exercise"
-            >
-              <span>Next exercise</span>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                width="14"
-                height="14"
-                aria-hidden="true"
-              >
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </button>
+              <span>All exercises</span>
+            </Link>
+            <span className="workspace__breadcrumb-slash" aria-hidden="true">/</span>
+            <span className="workspace__course-name">{exercise.courseTitle}</span>
+            <span className="workspace__breadcrumb-sep" aria-hidden="true">·</span>
+            <span className="workspace__exercise-count">
+              Exercise {String(exercise.number).padStart(2, '0')} / {exercise.total}
+            </span>
+            {isExerciseCompleted && (
+              <span className="workspace__completed-badge">Completed</span>
+            )}
           </div>
+
           <div className="workspace__run-submit-actions">
             <button
               type="button"
@@ -736,7 +629,7 @@ export default function ExerciseWorkspace() {
               disabled={isRunning || isSubmitting || !isReady || !!submissionCodeView}
               title={submissionCodeView ? 'Return to draft before running code.' : !isReady ? 'Waiting for Python runtime…' : 'Run code'}
             >
-              <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12" aria-hidden="true">
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
               <span>{isRunning ? 'Running…' : !isReady ? 'Loading…' : 'Run'}</span>
@@ -751,26 +644,87 @@ export default function ExerciseWorkspace() {
               disabled={isRunning || isSubmitting || !!submissionCodeView}
               title={submissionCodeView ? 'Return to draft before submitting code.' : isSubmitting ? 'Submitting to judge…' : 'Submit solution to judge'}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="14" height="14" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" width="13" height="13" aria-hidden="true">
                 <path d="M12 19V5M5 12l7-7 7 7" />
               </svg>
               <span>{isSubmitting ? 'Submitting…' : 'Submit'}</span>
             </button>
           </div>
+
+          <div className="workspace__toolbar-right">
+            <div className="workspace__nav-btns">
+              <button
+                type="button"
+                className="workspace__nav-btn"
+                disabled={!prevExerciseId}
+                onClick={() => prevExerciseId !== null && prevExerciseId !== undefined && navigate(`/exercises/${prevExerciseId}`)}
+                aria-label="Previous exercise"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  width="14"
+                  height="14"
+                  aria-hidden="true"
+                >
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+                <span>Prev</span>
+              </button>
+              <button
+                type="button"
+                className="workspace__nav-btn"
+                disabled={!nextExerciseId}
+                onClick={() => nextExerciseId !== null && nextExerciseId !== undefined && navigate(`/exercises/${nextExerciseId}`)}
+                aria-label="Next exercise"
+              >
+                <span>Next</span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  width="14"
+                  height="14"
+                  aria-hidden="true"
+                >
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className={`workspace__tutor-toggle ${isAITutorOpen ? 'workspace__tutor-toggle--active' : ''}`}
+              aria-pressed={isAITutorOpen}
+              onClick={() => setIsAITutorOpen((v) => !v)}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14" aria-hidden="true">
+                <path d="M12 3l1.88 5.76a1 1 0 0 0 .95.69h6.06l-4.9 3.56a1 1 0 0 0-.36 1.12L17.5 20l-4.9-3.56a1 1 0 0 0-1.18 0L6.5 20l1.87-5.87a1 1 0 0 0-.36-1.12L3.11 9.45h6.06a1 1 0 0 0 .95-.69L12 3z" />
+              </svg>
+              <span>AI Tutor</span>
+            </button>
+          </div>
         </div>
       </nav>
 
-      {/* Pyodide loading banner */}
+      {/* Pyodide loading strip */}
       {pyodideLoading && (
-        <div className="workspace__pyodide-banner">
-          <span className="workspace__pyodide-spinner" />
+        <div className="workspace__pyodide-banner" role="status">
+          <span className="workspace__pyodide-spinner" aria-hidden="true" />
           <span>Loading Python runtime (Pyodide)… This may take a few seconds on first visit.</span>
         </div>
       )}
 
       {pyodideError && (
-        <div className="workspace__pyodide-error">
-          <span>⚠ Failed to load Python runtime: {pyodideError}</span>
+        <div className="workspace__pyodide-error" role="alert">
+          <span>Failed to load Python runtime: {pyodideError}</span>
         </div>
       )}
 
@@ -845,7 +799,7 @@ export default function ExerciseWorkspace() {
                 <>
                   <ProblemDescription exercise={exercise} />
 
-                  {/* Nudge Accordion at bottom matching Figma design */}
+                  {/* Nudge Accordion at bottom */}
                   <div className="workspace__nudge-section">
                     <button
                       type="button"
@@ -861,8 +815,8 @@ export default function ExerciseWorkspace() {
                           strokeWidth="2"
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          width="16"
-                          height="16"
+                          width="15"
+                          height="15"
                           aria-hidden="true"
                         >
                           <circle cx="12" cy="12" r="10" />
@@ -918,7 +872,7 @@ export default function ExerciseWorkspace() {
                     <div className="workspace__submissions-empty">
                       <p>No submissions yet.</p>
                       <p className="workspace__submissions-subtitle">
-                        Click the blue <strong>Submit</strong> button on the bottom right to test your solution.
+                        Click <strong>Submit</strong> in the top toolbar to grade your solution.
                       </p>
                     </div>
                   ) : (
@@ -943,13 +897,13 @@ export default function ExerciseWorkspace() {
                                   : 'workspace__submission-badge--wrong'
                               }`}
                             >
-                              {sub.status === 'Accepted' ? '✓ Accepted' : `✗ ${sub.status}`}
+                              {sub.status}
                             </span>
                             <span className="workspace__submission-time">{sub.time}</span>
                           </div>
                           <div className="workspace__submission-meta">
                             <span>Runtime: {sub.runtime}</span>
-                            <span>Memory: {sub.memory}</span>
+                            <span>{sub.memory}</span>
                           </div>
                         </button>
                       ))}
@@ -961,7 +915,7 @@ export default function ExerciseWorkspace() {
           </div>
         </section>
 
-        {/* Right Column: Code Editor + Execution Console Panel */}
+        {/* Right Column: Code Editor + Execution Console Panel (+ Docked AI Tutor) */}
         <section className={`workspace__right-panel ${isAITutorOpen ? 'workspace__right-panel--tutor-open' : ''}`} aria-label="Code and Execution">
           <div className="workspace__coding-area">
             <div className="workspace__editor-slot">
@@ -970,6 +924,7 @@ export default function ExerciseWorkspace() {
                 onChange={handleCodeChange}
                 filename={exercise.filename}
                 onReset={handleResetCode}
+                confirmReset
                 readOnly={!!submissionCodeView}
                 statusLabel={submissionCodeView
                   ? `Submission · ${submissionCodeView.status} · ${submissionCodeView.time}`
@@ -977,10 +932,8 @@ export default function ExerciseWorkspace() {
                 onExitReadOnly={() => setSelectedSubmission(null)}
               />
             </div>
-
           </div>
 
-          {/* Bottom: Console & Test Cases Panel */}
           <div className="workspace__console-slot">
             <ExecutionPanel
               testCases={testCases}
@@ -1000,10 +953,102 @@ export default function ExerciseWorkspace() {
             currentActivity={`${runResult.status === 'idle' ? 'No code execution yet.' : runResult.message ?? runResult.status}${runResult.stdout ? `\n${runResult.stdout}` : ''}`}
             isOpen={isAITutorOpen}
             onToggle={() => setIsAITutorOpen((v) => !v)}
+            showFloatingLauncher={false}
           />
         </section>
       </main>
-
     </div>
+  )
+}
+
+export default function ExerciseWorkspace() {
+  const { id } = useParams<{ id: string }>()
+  const { user, refresh } = useAuth()
+  const storageOwnerId = user?.id ?? 'guest'
+  const { isLoading: pyodideLoading, loadError: pyodideError, runTestCase, isReady } = usePyodide()
+  const [apiExerciseState, setApiExerciseState] = useState<{
+    requestedId: string
+    record: ApiExercise | null
+  } | null>(null)
+  const [apiExercises, setApiExercises] = useState<ApiExercise[]>([])
+
+  useEffect(() => {
+    if (!id) return
+    let active = true
+    Promise.all([fetchExercise(id), fetchExercises()]).then(([record, records]) => {
+      if (active) {
+        setApiExerciseState({ requestedId: id, record })
+        setApiExercises(records)
+      }
+    }).catch(() => {
+      if (active) setApiExerciseState({ requestedId: id, record: null })
+    })
+    return () => { active = false }
+  }, [id])
+
+  const apiExercise = id && apiExerciseState?.requestedId === id ? apiExerciseState.record : null
+
+  const fallbackExercise = useMemo(() => {
+    if (apiExercise) {
+      return EXERCISES.find((item) => item.filename === apiExercise.test_cases.filename) ?? EXERCISES[0]
+    }
+    return EXERCISES.find((item) => String(item.id) === id) ?? EXERCISES[0]
+  }, [id, apiExercise])
+
+  const exercise: Exercise = useMemo(() => {
+    const fallback = fallbackExercise
+    if (!apiExercise) return fallback
+    return {
+      ...fallback,
+      id: apiExercise.id,
+      title: apiExercise.title,
+      difficulty: apiExercise.difficulty,
+      tags: apiExercise.tags,
+      description: sanitizeHtml(apiExercise.description),
+      functionName: apiExercise.function_name,
+      functionSignature: apiExercise.test_cases.functionSignature ?? fallback.functionSignature,
+      examples: apiExercise.test_cases.examples ?? fallback.examples,
+      constraints: apiExercise.test_cases.constraints ?? fallback.constraints,
+      hints: apiExercise.hints ?? fallback.hints,
+      initialCode: apiExercise.starter_code,
+      number: apiExercise.test_cases.number ?? fallback.number,
+      total: apiExercise.test_cases.total ?? fallback.total,
+      filename: apiExercise.test_cases.filename ?? fallback.filename,
+      courseId: apiExercise.test_cases.courseId ?? fallback.courseId,
+      courseTitle: apiExercise.test_cases.courseTitle ?? fallback.courseTitle,
+      relatedLesson: fallback.relatedLesson
+        ? { ...fallback.relatedLesson, to: `/lessons/${apiExercise.lesson_id}` }
+        : undefined,
+    }
+  }, [fallbackExercise, apiExercise])
+
+  const orderedApiExercises = apiExercises.slice().sort((left, right) => left.test_cases.number - right.test_cases.number)
+  const currentApiIndex = apiExercise ? orderedApiExercises.findIndex((item) => item.id === apiExercise.id) : -1
+  const currentStaticIndex = EXERCISES.findIndex((item) => String(item.id) === String(exercise.id))
+  const prevExercise = apiExercise
+    ? currentApiIndex > 0 ? orderedApiExercises[currentApiIndex - 1] : null
+    : currentStaticIndex > 0 ? EXERCISES[currentStaticIndex - 1] : null
+  const nextExercise = apiExercise
+    ? currentApiIndex >= 0 && currentApiIndex < orderedApiExercises.length - 1 ? orderedApiExercises[currentApiIndex + 1] : null
+    : currentStaticIndex >= 0 && currentStaticIndex < EXERCISES.length - 1 ? EXERCISES[currentStaticIndex + 1] : null
+
+  const testCases: TestCase[] = apiExercise?.test_cases.runner ?? TEST_CASES[String(fallbackExercise.id)] ?? TEST_CASES['sum-of-even-numbers']
+
+  return (
+    <ExerciseWorkspaceSession
+      key={`${exercise.id}:${storageOwnerId}`}
+      exercise={exercise}
+      testCases={testCases}
+      apiExerciseId={apiExercise?.id}
+      prevExerciseId={prevExercise?.id ?? null}
+      nextExerciseId={nextExercise?.id ?? null}
+      storageOwnerId={storageOwnerId}
+      userId={user?.id}
+      refreshAuth={refresh}
+      pyodideLoading={pyodideLoading}
+      pyodideError={pyodideError}
+      isReady={isReady}
+      runTestCase={runTestCase}
+    />
   )
 }

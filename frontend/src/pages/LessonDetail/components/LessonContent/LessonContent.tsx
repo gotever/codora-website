@@ -21,6 +21,10 @@ function renderInlineCode(text: string) {
 
 interface LessonContentProps {
   lesson: LessonDetail
+  personalization?: {
+    adapted: boolean
+    level?: 'beginner' | 'intermediate' | 'advanced'
+  }
   completedChallengeIds?: string[]
   userId?: string
   onAskAIHint?: (context: LessonChallengeContext) => void
@@ -31,6 +35,7 @@ interface LessonContentProps {
 
 export default function LessonContent({
   lesson,
+  personalization,
   completedChallengeIds: previouslyCompletedChallengeIds = [],
   userId,
   onAskAIHint,
@@ -41,21 +46,33 @@ export default function LessonContent({
   const completedChallengeIds = useRef(new Set(previouslyCompletedChallengeIds))
   const isSavingCompletion = useRef(false)
   const lessonCompletionSaved = useRef(false)
-  const challengeIds = lesson.sections.flatMap((section) => section.challenge ? [section.challenge.id] : [])
+  const challengeIds = lesson.sections.flatMap((section) => (section.challenge ? [section.challenge.id] : []))
 
   const handleChallengePassed = async (challengeId: string) => {
     if (userId) await saveLessonChallengeProgress(Number(lesson.id), challengeId)
     completedChallengeIds.current.add(challengeId)
-    const allChallengesPassed = challengeIds.length > 0
-      && challengeIds.every((id) => completedChallengeIds.current.has(id))
-    if (!allChallengesPassed || !onAllChallengesPassed || isSavingCompletion.current || lessonCompletionSaved.current) return
+    const allChallengesPassed =
+      challengeIds.length > 0 && challengeIds.every((id) => completedChallengeIds.current.has(id))
+    if (!allChallengesPassed || !onAllChallengesPassed || isSavingCompletion.current || lessonCompletionSaved.current) {
+      return
+    }
 
     isSavingCompletion.current = true
     void onAllChallengesPassed()
-      .then((saved) => { lessonCompletionSaved.current = saved })
-      .catch(() => { lessonCompletionSaved.current = false })
-      .finally(() => { isSavingCompletion.current = false })
+      .then((saved) => {
+        lessonCompletionSaved.current = saved
+      })
+      .catch(() => {
+        lessonCompletionSaved.current = false
+      })
+      .finally(() => {
+        isSavingCompletion.current = false
+      })
   }
+
+  const adaptedLevelLabel = personalization?.level
+    ? personalization.level.charAt(0).toUpperCase() + personalization.level.slice(1)
+    : 'Learner'
 
   return (
     <main className="lesson-content" id="main-content">
@@ -63,7 +80,7 @@ export default function LessonContent({
       <header className="lesson-content__header">
         <div className="lesson-content__breadcrumb-row">
           <span className="lesson-content__breadcrumb">
-            {lesson.moduleName} / LESSON {String(lesson.lessonNumber).padStart(2, '0')}
+            {lesson.moduleName} · LESSON {String(lesson.lessonNumber).padStart(2, '0')}
           </span>
           <span className="lesson-content__topic">{lesson.topic}</span>
         </div>
@@ -72,13 +89,26 @@ export default function LessonContent({
         <p className="lesson-content__desc">{renderInlineCode(lesson.description)}</p>
 
         <div className="lesson-content__meta-row">
-          <div className="lesson-content__badges">
-            <span className="lesson-content__badge">{lesson.duration}</span>
-            <span className="lesson-content__badge">
+          <div className="lesson-content__chips">
+            <span className="lesson-content__chip">{lesson.duration}</span>
+            <span className="lesson-content__chip">
               {lesson.exerciseCount} coding {lesson.exerciseCount === 1 ? 'exercise' : 'exercises'}
             </span>
+            <span className="lesson-content__chip">{lesson.language}</span>
           </div>
-          <span className="lesson-content__lang">{lesson.language}</span>
+
+          {personalization && (
+            <span
+              className={`lesson-content__chip ${
+                personalization.adapted
+                  ? 'lesson-content__chip--adapted'
+                  : 'lesson-content__chip--muted'
+              }`}
+              role="status"
+            >
+              {personalization.adapted ? `Adapted for ${adaptedLevelLabel}` : 'Standard lesson'}
+            </span>
+          )}
         </div>
       </header>
 
@@ -114,6 +144,7 @@ export default function LessonContent({
                 challenge={sec.challenge}
                 lessonId={lesson.id}
                 userId={userId}
+                initiallyCompleted={previouslyCompletedChallengeIds.includes(sec.challenge.id)}
                 onAskAIHint={onAskAIHint}
                 onContextChange={onChallengeContextChange}
                 onPassed={handleChallengePassed}
@@ -137,30 +168,32 @@ export default function LessonContent({
 
       {/* 3. Lesson Bottom Navigation */}
       <footer className="lesson-content__footer">
-        <div className="lesson-content__footer-hint-row">
+        <div className="lesson-content__footer-top">
+          {completionStatus ? (
+            <span
+              className={`lesson-content__completion-status lesson-content__completion-status--${completionStatus}`}
+              role="status"
+            >
+              {completionStatus === 'saving'
+                ? 'All Code challenges passed. Saving lesson progress…'
+                : completionStatus === 'completed'
+                  ? 'Lesson completed.'
+                  : completionStatus === 'auth_required'
+                    ? 'All Code challenges passed. Sign in to save lesson progress, then run a passed challenge again.'
+                    : 'All Code challenges passed, but progress could not be saved. Run a passed challenge again to retry.'}
+            </span>
+          ) : (
+            <span />
+          )}
+
           <span className="lesson-content__footer-hint">
-            Up next: a hands-on challenge
+            {lesson.nextLesson ? `Up next: ${lesson.nextLesson.title}` : 'You have reached the end of this module.'}
           </span>
         </div>
 
-        {completionStatus && (
-          <p className={`lesson-content__completion-status lesson-content__completion-status--${completionStatus}`} role="status">
-            {completionStatus === 'saving'
-              ? 'All Code challenges passed. Saving lesson progress…'
-              : completionStatus === 'completed'
-                ? 'Lesson completed.'
-                : completionStatus === 'auth_required'
-                  ? 'All Code challenges passed. Sign in to save lesson progress, then run a passed challenge again.'
-                  : 'All Code challenges passed, but progress could not be saved. Run a passed challenge again to retry.'}
-          </p>
-        )}
-
         <div className="lesson-content__nav-row">
           {lesson.prevLesson ? (
-            <Link
-              to={`/lessons/${lesson.prevLesson.id}`}
-              className="lesson-content__prev-link"
-            >
+            <Link to={`/lessons/${lesson.prevLesson.id}`} className="lesson-content__prev-link">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -168,8 +201,8 @@ export default function LessonContent({
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                width="15"
-                height="15"
+                width="14"
+                height="14"
                 aria-hidden="true"
               >
                 <line x1="19" y1="12" x2="5" y2="12" />
@@ -182,10 +215,7 @@ export default function LessonContent({
           )}
 
           {lesson.nextLesson ? (
-            <Link
-              to={`/lessons/${lesson.nextLesson.id}`}
-              className="lesson-content__continue-btn"
-            >
+            <Link to={`/lessons/${lesson.nextLesson.id}`} className="lesson-content__continue-btn">
               <span>Continue lesson</span>
               <svg
                 viewBox="0 0 24 24"

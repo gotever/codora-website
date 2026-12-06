@@ -6,6 +6,12 @@ export interface Lesson {
   title: string
   description: string
   completed?: boolean
+  moduleNumber?: string
+  moduleName?: string
+  duration?: string
+  exerciseCount?: number
+  status?: 'completed' | 'in_progress' | 'not_started'
+  isNext?: boolean
 }
 
 export interface Course {

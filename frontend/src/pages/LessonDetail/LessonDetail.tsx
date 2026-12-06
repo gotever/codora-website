@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import type { CourseNavigation, LessonChallengeContext, LessonDetail as LessonDetailType } from '../../data/lessons'
 import { ApiError, fetchCourseLessons, fetchCourses, fetchLesson, fetchLessonChallengeProgress, fetchProgress, personalizeLesson, saveProgress, type ApiCourse, type ApiLesson, type ApiPersonalizedLesson } from '../../lib/api'
@@ -79,11 +79,30 @@ export default function LessonDetail() {
     error: boolean
   } | null>(null)
   const [personalizingLessonId, setPersonalizingLessonId] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false)
+  const [externalPromptState, setExternalPromptState] = useState<{
+    lessonId: string
+    prompt: string
+  } | null>(null)
+  const [challengeContextState, setChallengeContextState] = useState<{
+    lessonId: string
+    context: LessonChallengeContext
+  } | null>(null)
+  const [completionNotice, setCompletionNotice] = useState<{
+    lessonId: string
+    status: 'saving' | 'completed' | 'auth_required' | 'error'
+  } | null>(null)
+
+  const challengeContext =
+    id && challengeContextState?.lessonId === id ? challengeContextState.context : undefined
+  const externalPrompt =
+    id && externalPromptState?.lessonId === id ? externalPromptState.prompt : undefined
 
   useEffect(() => {
     if (!id || authLoading) return
     const lessonId = id
-    setChallengeContext(undefined)
     const cachedPage = readLessonCache(lessonId, user?.id)
     let active = true
 
@@ -142,23 +161,24 @@ export default function LessonDetail() {
 
     void loadLesson()
     return () => { active = false }
-  }, [id, authLoading, user?.id])
+  }, [id, authLoading, user?.id, reloadKey])
 
-  // Mobile drawer states
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
-  const [isAssistantOpen, setIsAssistantOpen] = useState(false)
-  const [externalPrompt, setExternalPrompt] = useState<string | undefined>()
-  const [challengeContext, setChallengeContext] = useState<LessonChallengeContext | undefined>()
-  const [completionNotice, setCompletionNotice] = useState<{
-    lessonId: string
-    status: 'saving' | 'completed' | 'auth_required' | 'error'
-  } | null>(null)
+  const handleChallengeContextChange = (context: LessonChallengeContext) => {
+    if (!id) return
+    setChallengeContextState({ lessonId: id, context })
+  }
 
   // When user clicks "Ask AI for a hint ->" in the embedded challenge
   const handleAskAIHint = (context: LessonChallengeContext) => {
-    setChallengeContext(context)
-    setExternalPrompt(`Give me a hint for: ${context.title}`)
+    if (!id) return
+    setChallengeContextState({ lessonId: id, context })
+    setExternalPromptState({ lessonId: id, prompt: `Give me a hint for: ${context.title}` })
     setIsAssistantOpen(true)
+  }
+
+  const handleRetry = () => {
+    setLoadedLesson(null)
+    setReloadKey((current) => current + 1)
   }
 
   if (!id || loadedLesson?.requestedId !== id) {
@@ -193,8 +213,20 @@ export default function LessonDetail() {
   const { lesson, courseNav, personalization, error } = loadedLesson
   if (error || !lesson || !courseNav) {
     return (
-      <main className="lesson-page-container" id="main-content">
-        <p role="alert">Could not load this lesson from the database. Check that the API is running and try again.</p>
+      <main className="lesson-error-page" id="main-content">
+        <div className="lesson-error-card" role="alert">
+          <span className="lesson-error-card__eyebrow">Lesson unavailable</span>
+          <h1>Unable to load this lesson</h1>
+          <p>We could not load this lesson right now. Check your connection and try again, or return to the curriculum.</p>
+          <div className="lesson-error-card__actions">
+            <button type="button" className="lesson-btn lesson-btn--primary" onClick={handleRetry}>
+              Try again
+            </button>
+            <Link to="/learning" className="lesson-btn lesson-btn--secondary">
+              Back to Learning
+            </Link>
+          </div>
+        </div>
       </main>
     )
   }
@@ -248,8 +280,9 @@ export default function LessonDetail() {
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            width="16"
-            height="16"
+            width="15"
+            height="15"
+            aria-hidden="true"
           >
             <line x1="3" y1="12" x2="21" y2="12" />
             <line x1="3" y1="6" x2="21" y2="6" />
@@ -268,7 +301,7 @@ export default function LessonDetail() {
           onClick={() => setIsAssistantOpen(true)}
           aria-label="Open AI assistant"
         >
-          <span className="lesson-mobile-bar__ai-icon">AI</span>
+          <span className="lesson-mobile-bar__ai-icon" aria-hidden="true">AI</span>
           <span>Assistant</span>
         </button>
       </div>
@@ -285,18 +318,14 @@ export default function LessonDetail() {
 
         {/* Center Column: Main Lesson Content Area */}
         <div className="lesson-center-column">
-          <p className={`lesson-personalization-status${personalization.adapted ? ' lesson-personalization-status--adapted' : ''}`} role="status">
-            {personalization.adapted
-              ? `Lesson adapted for your ${personalization.level} level.`
-              : 'Personalized lesson unavailable; showing the standard lesson.'}
-          </p>
           <LessonContent
             key={lesson.id}
             lesson={lesson}
+            personalization={personalization}
             completedChallengeIds={loadedLesson.completedChallengeIds}
             userId={user?.id}
             onAskAIHint={handleAskAIHint}
-            onChallengeContextChange={setChallengeContext}
+            onChallengeContextChange={handleChallengeContextChange}
             onAllChallengesPassed={handleAllChallengesPassed}
             completionStatus={completionNotice?.lessonId === String(lesson.id) ? completionNotice.status : undefined}
           />
@@ -315,17 +344,18 @@ export default function LessonDetail() {
         />
       </div>
 
-      {/* Floating trigger for assistant on tablet/mobile if closed */}
-      <button
-        type="button"
-        className="lesson-floating-assistant-btn"
-        onClick={() => setIsAssistantOpen(true)}
-        aria-label="Ask Lesson Assistant"
-      >
-        <span className="lesson-floating-assistant-btn__icon">AI</span>
-        <span className="lesson-floating-assistant-btn__text">Lesson Assistant</span>
-      </button>
+      {/* Floating trigger for tablet viewports where sidebar is visible and drawer is collapsed */}
+      {!isAssistantOpen && (
+        <button
+          type="button"
+          className="lesson-floating-assistant-btn"
+          onClick={() => setIsAssistantOpen(true)}
+          aria-label="Ask Lesson Assistant"
+        >
+          <span className="lesson-floating-assistant-btn__icon" aria-hidden="true">AI</span>
+          <span className="lesson-floating-assistant-btn__text">Lesson assistant</span>
+        </button>
+      )}
     </div>
   )
 }
-
