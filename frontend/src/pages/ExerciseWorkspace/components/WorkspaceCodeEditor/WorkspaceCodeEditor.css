@@ -1,11 +1,13 @@
 .ws-editor {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  height: 380px;
   min-height: 380px;
+  max-height: 380px;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
   overflow: hidden;
 }
 
@@ -17,7 +19,7 @@
   padding: 0 var(--space-4);
   height: 44px;
   border-bottom: 1px solid var(--color-border);
-  background-color: var(--color-surface);
+  background-color: #f8f9fc;
   flex-shrink: 0;
 }
 
@@ -26,89 +28,86 @@
   align-items: center;
   gap: var(--space-2);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text-primary);
+}
+
+.ws-editor__title svg {
+  color: var(--color-accent);
 }
 
 .ws-editor__actions {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 6px;
 }
 
-/* Language selector */
-.ws-editor__lang-selector {
-  position: relative;
-}
-
-.ws-editor__lang-btn {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  background-color: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 4px 8px;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.ws-editor__lang-btn:hover {
-  border-color: var(--color-text-secondary);
-  color: var(--color-text-primary);
-}
-
-.ws-editor__lang-menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 4px);
-  min-width: 140px;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-md);
-  z-index: 50;
-  padding: 4px 0;
-}
-
-.ws-editor__lang-option {
-  padding: 6px 12px;
-  font-size: 12px;
-  cursor: pointer;
-  color: var(--color-text-primary);
-  transition: background-color var(--transition-fast);
-}
-
-.ws-editor__lang-option:hover {
-  background-color: var(--color-surface-hover);
-}
-
-.ws-editor__lang-option--active {
-  color: var(--color-accent);
-  font-weight: 600;
-  background-color: var(--color-accent-light);
-}
-
-.ws-editor__icon-btn {
-  display: flex;
+.ws-editor__icon-btn,
+.ws-editor__copy-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
+  gap: 5px;
+  min-width: 28px;
   height: 28px;
+  padding: 0 6px;
   background: none;
-  border: none;
-  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  border-radius: 6px;
   color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
-.ws-editor__icon-btn:hover {
+.ws-editor__icon-btn:hover,
+.ws-editor__copy-btn:hover {
   color: var(--color-text-primary);
   background-color: var(--color-border-light);
+}
+
+.ws-editor__copy-btn--copied {
+  background-color: #f8f9fb;
+  border-color: #bbf7d0;
+  color: #15803d;
+  padding: 0 9px;
+}
+
+.ws-editor__reset-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ws-editor__btn-reset-confirm {
+  background-color: #fef2f2;
+  color: #b42318;
+  border: 1px solid #fca5a5;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+
+.ws-editor__btn-reset-confirm:hover {
+  background-color: #fee2e2;
+}
+
+.ws-editor__btn-reset-cancel {
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.ws-editor__btn-reset-cancel:hover {
+  color: var(--color-text-primary);
 }
 
 /* File bar */
@@ -118,7 +117,7 @@
   justify-content: space-between;
   padding: 0 var(--space-4);
   height: 32px;
-  background-color: var(--color-surface);
+  background-color: #fafbfd;
   border-bottom: 1px solid var(--color-border-light);
   font-size: 12px;
   flex-shrink: 0;
@@ -135,131 +134,80 @@
   color: var(--color-text-muted);
 }
 
-/* Editor Canvas */
+.ws-editor__saved-status--viewing {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.ws-editor__file-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ws-editor__return-draft {
+  padding: 3px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-editor__return-draft:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Monaco Editor Canvas */
 .ws-editor__canvas {
   position: relative;
-  display: flex;
   flex: 1;
-  min-height: 220px;
+  min-height: 276px;
+  height: 276px;
   background-color: #ffffff;
   overflow: hidden;
 }
 
-/* Gutter */
-.ws-editor__gutter {
-  width: 44px;
-  flex-shrink: 0;
-  padding: 10px 0;
-  background-color: #fafbfd;
-  border-right: 1px solid var(--color-border-light);
-  user-select: none;
-  overflow: hidden;
+.ws-editor__canvas section {
+  height: 276px !important;
 }
 
-.ws-editor__line-num {
-  height: 22px;
-  line-height: 22px;
-  text-align: right;
-  padding-right: 12px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+.ws-editor__canvas div[data-keybinding-context] {
+  height: 276px !important;
+}
+
+.ws-editor__canvas .monaco-editor {
+  height: 276px !important;
+}
+
+/* Loading state for Monaco */
+.ws-editor__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  height: 276px;
+  min-height: 276px;
   color: var(--color-text-muted);
-}
-
-.ws-editor__line-num--active {
-  color: var(--color-text-primary);
-  font-weight: 600;
-}
-
-/* Stage */
-.ws-editor__stage {
-  position: relative;
-  flex: 1;
-  height: 100%;
-  overflow: hidden;
-}
-
-/* Active Line Highlight */
-.ws-editor__active-line-bg {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 22px;
-  background-color: rgba(59, 91, 219, 0.07);
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* Syntax Highlight display */
-.ws-editor__highlight {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 10px 14px;
-  margin: 0;
-  font-family: 'Fira Code', 'Cascadia Code', Consolas, ui-monospace, monospace;
   font-size: 13px;
-  line-height: 22px;
-  color: var(--color-text-primary);
-  white-space: pre;
-  tab-size: 4;
-  overflow: auto;
-  pointer-events: none;
-  z-index: 2;
 }
 
-/* Textarea overlay */
-.ws-editor__textarea {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 10px 14px;
-  margin: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: transparent;
-  caret-color: var(--color-text-primary);
-  font-family: 'Fira Code', 'Cascadia Code', Consolas, ui-monospace, monospace;
-  font-size: 13px;
-  line-height: 22px;
-  white-space: pre;
-  tab-size: 4;
-  overflow: auto;
-  resize: none;
-  z-index: 3;
+.ws-editor__loading-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: ws-editor-spin 0.8s linear infinite;
 }
 
-/* Syntax Token Colors matching Figma */
-.tok-keyword {
-  color: #3b5bdb;
-  font-weight: 600;
-}
-
-.tok-fn {
-  color: #2563eb;
-  font-weight: 600;
-}
-
-.tok-string {
-  color: #059669;
-}
-
-.tok-comment {
-  color: #9ca3af;
-  font-style: italic;
-}
-
-.tok-builtin {
-  color: #7c3aed;
-}
-
-.tok-number {
-  color: #d97706;
+@keyframes ws-editor-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Footer status bar */
@@ -270,9 +218,33 @@
   padding: 0 var(--space-4);
   height: 26px;
   border-top: 1px solid var(--color-border-light);
-  background-color: var(--color-surface);
+  background-color: #fafbfd;
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--color-text-muted);
   flex-shrink: 0;
+}
+
+/* Flexible full-height mode for split-pane exam workspace */
+.ws-editor--fill {
+  height: 100%;
+  min-height: 240px;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.ws-editor--fill .ws-editor__canvas {
+  height: auto;
+  min-height: 180px;
+  flex: 1;
+}
+
+.ws-editor--fill .ws-editor__canvas section,
+.ws-editor--fill .ws-editor__canvas div[data-keybinding-context],
+.ws-editor--fill .ws-editor__canvas .monaco-editor,
+.ws-editor--fill .ws-editor__loading {
+  height: 100% !important;
+  min-height: 180px;
 }

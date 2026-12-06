@@ -11,7 +11,11 @@ function CodeIcon() {
   )
 }
 
-export default function ExercisesCard() {
+interface ExercisesCardProps {
+  databaseCount: number | null | undefined
+}
+
+export default function ExercisesCard({ databaseCount }: ExercisesCardProps) {
   return (
     <article className="exercises-card" aria-labelledby="exercises-card-heading">
       {/* Top label row */}
@@ -20,25 +24,26 @@ export default function ExercisesCard() {
           <CodeIcon />
           Exercises
         </div>
-        <span className="exercises-card__badge">Beginner friendly</span>
+        <span className="exercises-card__badge">Test-verified</span>
       </div>
 
       {/* Heading */}
       <h3 className="exercises-card__heading" id="exercises-card-heading">
-        Turn "I get it" into "I can do it."
+        Practice with real functions.
       </h3>
 
       {/* Description */}
       <p className="exercises-card__description">
-        Learn by doing with hands-on coding challenges. Try, test, and build
-        confidence with every solution.
+        Write Python functions against visible and hidden test cases and verify each concept through practice.
       </p>
 
       {/* Code preview */}
       <div className="exercises-card__code-block" role="region" aria-label="Sample exercise preview">
         <div className="exercises-card__code-header">
-          <span className="exercises-card__filename">hello_world.py</span>
-          <span className="exercises-card__difficulty">Easy</span>
+          <span className="exercises-card__filename">practice.py</span>
+          <span className="exercises-card__difficulty">
+            {databaseCount === undefined ? 'Loading…' : databaseCount === null ? 'Offline' : `${databaseCount} ${databaseCount === 1 ? 'exercise' : 'exercises'}`}
+          </span>
         </div>
         <div className="exercises-card__code-body">
           <span className="exercises-card__line-number" aria-hidden="true">1</span>

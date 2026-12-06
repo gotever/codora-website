@@ -10,18 +10,18 @@
 
 :root {
   /* Colors */
-  --color-bg: #F5F6FA;
+  --color-bg: #F6F7F9;
   --color-surface: #FFFFFF;
   --color-surface-hover: #F9FAFB;
 
-  --color-text-primary: #0E1235;
-  --color-text-secondary: #6B7280;
-  --color-text-muted: #9CA3AF;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #526071;
+  --color-text-muted: #7B8794;
 
-  --color-accent: #3B5BDB;
-  --color-accent-hover: #3451C7;
-  --color-accent-light: #EEF2FF;
-  --color-accent-border: rgba(59, 91, 219, 0.2);
+  --color-accent: #2563EB;
+  --color-accent-hover: #1D4ED8;
+  --color-accent-light: #EFF6FF;
+  --color-accent-border: rgba(37, 99, 235, 0.2);
 
   --color-border: #E5E7EB;
   --color-border-light: #F3F4F6;
@@ -29,12 +29,12 @@
   --color-green: #16A34A;
   --color-green-light: #DCFCE7;
 
-  --color-badge-bg: #EEF2FF;
-  --color-badge-text: #3B5BDB;
+  --color-badge-bg: #EFF6FF;
+  --color-badge-text: #2563EB;
 
   /* Typography */
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
   /* Spacing */
   --space-1: 4px;
@@ -83,11 +83,11 @@ html {
 }
 
 body {
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 #root {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -101,7 +101,16 @@ button {
   font-family: var(--font-sans);
   cursor: pointer;
   border: none;
-  outline: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 img, svg {

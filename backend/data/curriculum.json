@@ -1,0 +1,1826 @@
+{
+  "courses": [
+    {
+      "id": "python-fundamentals",
+      "title": "Python fundamentals",
+      "lessonCount": 9,
+      "paceLabel": "Go at your own pace",
+      "lessons": [
+        {
+          "id": 1,
+          "title": "Introduction to Python",
+          "description": "Meet Python, run a first program, and learn the basic structure of Python code."
+        },
+        {
+          "id": 2,
+          "title": "Input and Output",
+          "description": "Read user input, convert it when needed, and display results with print()."
+        },
+        {
+          "id": 3,
+          "title": "Variables",
+          "description": "Store values under clear names and reuse them in a program."
+        },
+        {
+          "id": 4,
+          "title": "Operators",
+          "description": "Use arithmetic, comparison, logical, and assignment operators."
+        },
+        {
+          "id": 5,
+          "title": "Data Types",
+          "description": "Work with numbers, text, Boolean values, and common collections."
+        },
+        {
+          "id": 6,
+          "title": "Conditional Statements and Loops",
+          "description": "Choose branches with if statements and repeat work with for and while."
+        },
+        {
+          "id": 7,
+          "title": "Functions",
+          "description": "Define reusable blocks of code that accept arguments and return values."
+        },
+        {
+          "id": 8,
+          "title": "Global and Local Variables",
+          "description": "Understand variable scope and how functions read or update global names."
+        },
+        {
+          "id": 9,
+          "title": "Recursion",
+          "description": "Solve a problem through smaller calls to the same function and a base case."
+        }
+      ]
+    }
+  ],
+  "courseNavigation": {
+    "id": "python-fundamentals",
+    "title": "Python fundamentals",
+    "description": "A beginner-to-intermediate Python path.",
+    "totalLessons": 9,
+    "completedLessons": 0,
+    "modules": [
+      {
+        "id": "module-01",
+        "number": "01",
+        "title": "BEGINNER",
+        "lessons": [
+          {
+            "id": "1",
+            "number": "01",
+            "title": "Introduction to Python",
+            "duration": "10 min",
+            "status": "upcoming"
+          },
+          {
+            "id": "2",
+            "number": "02",
+            "title": "Input and Output",
+            "duration": "12 min",
+            "status": "upcoming"
+          },
+          {
+            "id": "3",
+            "number": "03",
+            "title": "Variables",
+            "duration": "10 min",
+            "status": "upcoming"
+          },
+          {
+            "id": "4",
+            "number": "04",
+            "title": "Operators",
+            "duration": "12 min",
+            "status": "upcoming"
+          },
+          {
+            "id": "5",
+            "number": "05",
+            "title": "Data Types",
+            "duration": "14 min",
+            "status": "upcoming"
+          },
+          {
+            "id": "6",
+            "number": "06",
+            "title": "Conditional Statements and Loops",
+            "duration": "20 min",
+            "status": "upcoming"
+          }
+        ]
+      },
+      {
+        "id": "module-02",
+        "number": "02",
+        "title": "INTERMEDIATE",
+        "lessons": [
+          {
+            "id": "7",
+            "number": "07",
+            "title": "Functions",
+            "duration": "16 min",
+            "status": "upcoming"
+          },
+          {
+            "id": "8",
+            "number": "08",
+            "title": "Global and Local Variables",
+            "duration": "14 min",
+            "status": "upcoming"
+          },
+          {
+            "id": "9",
+            "number": "09",
+            "title": "Recursion",
+            "duration": "18 min",
+            "status": "upcoming"
+          }
+        ]
+      }
+    ]
+  },
+  "lessons": {
+    "1": {
+      "id": "1",
+      "lessonNumber": 1,
+      "moduleNumber": "01",
+      "moduleName": "BEGINNER",
+      "topic": "Introduction to Python",
+      "title": "Introduction to Python",
+      "description": "Làm quen với Python, cách chạy chương trình và cấu trúc cơ bản của một tệp Python.",
+      "duration": "10 min",
+      "exerciseCount": 2,
+      "language": "Python",
+      "status": "upcoming",
+      "sections": [
+        {
+          "id": "lesson-1-section-1",
+          "number": "01",
+          "title": "Python là gì và chương trình chạy ra sao?",
+          "paragraphs": [
+            "Python là ngôn ngữ bậc cao có cú pháp dễ đọc. Chương trình thực thi các câu lệnh theo thứ tự từ trên xuống dưới.",
+            "Dấu # mở đầu một comment. Comment giúp ghi chú cho người đọc và không được Python thực thi. Các khoảng thụt lề thể hiện khối lệnh."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "name = \"Codora\"\nprint(\"Hello,\", name)  # Hiển thị lời chào",
+            "caption": "Chương trình gán một giá trị rồi in lời chào."
+          },
+          "challenge": {
+            "id": "gfg-01-challenge-1",
+            "title": "In lời chào đầu tiên",
+            "description": "Hoàn thiện chương trình để in chính xác dòng Hello, Python!",
+            "practiceLabel": "CODE CHALLENGE 1",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "# Viết lệnh print() bên dưới\n",
+            "testCases": [
+              {
+                "call": "stdout",
+                "expected": "Hello, Python!",
+                "id": "gfg-01-c1-tc1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lesson-1-section-2",
+          "number": "02",
+          "title": "Comment và thứ tự thực thi",
+          "paragraphs": [
+            "Có thể dùng nhiều câu lệnh print() để tạo nhiều dòng kết quả. Dùng comment để giải thích mục đích của một đoạn code."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "print(\"Bắt đầu\")\n# Đây là ghi chú, không xuất hiện trong output\nprint(\"Tiếp tục\")",
+            "caption": "Comment bị bỏ qua; hai lệnh print tạo hai dòng."
+          },
+          "challenge": {
+            "id": "gfg-01-challenge-2",
+            "title": "In ba dòng theo thứ tự",
+            "description": "Viết ba lệnh print() để hiển thị lần lượt: Start, Python, Done.",
+            "practiceLabel": "CODE CHALLENGE 2",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "# Thêm ba lệnh print()\n",
+            "testCases": [
+              {
+                "call": "stdout",
+                "expected": "Start\nPython\nDone",
+                "id": "gfg-01-c2-tc1"
+              }
+            ]
+          }
+        }
+      ],
+      "nextLesson": {
+        "id": "2",
+        "title": "Input and Output"
+      }
+    },
+    "2": {
+      "id": "2",
+      "lessonNumber": 2,
+      "moduleNumber": "01",
+      "moduleName": "BEGINNER",
+      "topic": "Input and Output",
+      "title": "Input and Output",
+      "description": "Nhận dữ liệu từ người dùng, chuyển đổi kiểu đầu vào và định dạng output.",
+      "duration": "12 min",
+      "exerciseCount": 2,
+      "language": "Python",
+      "status": "upcoming",
+      "sections": [
+        {
+          "id": "lesson-2-section-1",
+          "number": "01",
+          "title": "Nhận input từ người dùng",
+          "paragraphs": [
+            "input() đọc một dòng dữ liệu và trả về chuỗi. Khi cần tính toán, hãy chuyển chuỗi sang int hoặc float trước khi dùng.",
+            "Trong Code challenge, mỗi test case cấp một input mẫu riêng để chương trình có thể được kiểm tra nhiều lần."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "name = input(\"Tên của bạn: \")\nprint(\"Xin chào,\", name)",
+            "caption": "input() trả về chuỗi; print() đưa kết quả ra màn hình."
+          },
+          "challenge": {
+            "id": "gfg-02-challenge-1",
+            "title": "Chào người dùng",
+            "description": "Đọc tên từ input và in lời chào theo mẫu: Hello, <name>!",
+            "practiceLabel": "CODE CHALLENGE 1",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "name = input()\n# In lời chào tại đây\n",
+            "testCases": [
+              {
+                "call": "stdin",
+                "input": "An\n",
+                "expected": "Hello, An!",
+                "id": "gfg-02-c1-tc1"
+              },
+              {
+                "call": "stdin",
+                "input": "Minh\n",
+                "expected": "Hello, Minh!",
+                "id": "gfg-02-c1-tc2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lesson-2-section-2",
+          "number": "02",
+          "title": "Chuyển đổi input và in kết quả",
+          "paragraphs": [
+            "Dữ liệu nhận từ input() luôn là str. int() chuyển chuỗi số nguyên thành số nguyên; float() chuyển chuỗi số thập phân thành số thực.",
+            "print() có thể in nhiều giá trị, còn f-string giúp tạo output theo mẫu dễ đọc."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "first = int(input())\nsecond = int(input())\nprint(f\"Tổng: {first + second}\")",
+            "caption": "Đổi input thành số trước khi thực hiện phép cộng."
+          },
+          "challenge": {
+            "id": "gfg-02-challenge-2",
+            "title": "Cộng hai số nhập vào",
+            "description": "Đọc hai số nguyên trên hai dòng và in tổng của chúng.",
+            "practiceLabel": "CODE CHALLENGE 2",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "first = int(input())\nsecond = int(input())\n# In tổng hai số\n",
+            "testCases": [
+              {
+                "call": "stdin",
+                "input": "4\n8\n",
+                "expected": "12",
+                "id": "gfg-02-c2-tc1"
+              },
+              {
+                "call": "stdin",
+                "input": "-3\n10\n",
+                "expected": "7",
+                "id": "gfg-02-c2-tc2"
+              }
+            ]
+          }
+        }
+      ],
+      "prevLesson": {
+        "id": "1",
+        "title": "Introduction to Python"
+      },
+      "nextLesson": {
+        "id": "3",
+        "title": "Variables"
+      }
+    },
+    "3": {
+      "id": "3",
+      "lessonNumber": 3,
+      "moduleNumber": "01",
+      "moduleName": "BEGINNER",
+      "topic": "Variables",
+      "title": "Variables",
+      "description": "Khai báo, đặt tên, gán lại và sử dụng biến để biểu diễn dữ liệu.",
+      "duration": "10 min",
+      "exerciseCount": 2,
+      "language": "Python",
+      "status": "upcoming",
+      "sections": [
+        {
+          "id": "lesson-3-section-1",
+          "number": "01",
+          "title": "Tạo và sử dụng biến",
+          "paragraphs": [
+            "Phép gán dùng dấu = để gắn một tên với một giá trị. Python tự suy ra kiểu dữ liệu từ giá trị nên không cần khai báo kiểu trước.",
+            "Tên biến nên mô tả dữ liệu, bắt đầu bằng chữ cái hoặc _, và không chứa dấu cách hay dấu gạch ngang."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "student_name = \"Linh\"\nage = 18\nprint(student_name, age)",
+            "caption": "Biến có thể lưu các giá trị với kiểu dữ liệu khác nhau."
+          },
+          "challenge": {
+            "id": "gfg-03-challenge-1",
+            "title": "Tạo thẻ thông tin",
+            "description": "Tạo biến name và age, rồi in đúng dòng: Linh is 18.",
+            "practiceLabel": "CODE CHALLENGE 1",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "name = \"Linh\"\nage = 18\n# In thông tin theo mẫu\n",
+            "testCases": [
+              {
+                "call": "stdout",
+                "expected": "Linh is 18",
+                "id": "gfg-03-c1-tc1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lesson-3-section-2",
+          "number": "02",
+          "title": "Cập nhật và gán nhiều biến",
+          "paragraphs": [
+            "Khi gán giá trị mới cho tên biến, giá trị hiện tại được thay thế. Python cũng cho phép gán nhiều biến trong một câu lệnh."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "left, right = \"tea\", \"coffee\"\nleft, right = right, left\nprint(left, right)",
+            "caption": "Có thể hoán đổi hai giá trị bằng phép gán đồng thời."
+          },
+          "challenge": {
+            "id": "gfg-03-challenge-2",
+            "title": "Hoán đổi hai giá trị",
+            "description": "Hoán đổi hai biến first và second rồi in chúng trên cùng một dòng.",
+            "practiceLabel": "CODE CHALLENGE 2",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "first = \"red\"\nsecond = \"blue\"\n# Hoán đổi hai giá trị\nprint(first, second)\n",
+            "testCases": [
+              {
+                "call": "stdout",
+                "expected": "blue red",
+                "id": "gfg-03-c2-tc1"
+              }
+            ]
+          }
+        }
+      ],
+      "prevLesson": {
+        "id": "2",
+        "title": "Input and Output"
+      },
+      "nextLesson": {
+        "id": "4",
+        "title": "Operators"
+      }
+    },
+    "4": {
+      "id": "4",
+      "lessonNumber": 4,
+      "moduleNumber": "01",
+      "moduleName": "BEGINNER",
+      "topic": "Operators",
+      "title": "Operators",
+      "description": "Dùng toán tử số học, so sánh và logic để tạo biểu thức từ các giá trị.",
+      "duration": "12 min",
+      "exerciseCount": 2,
+      "language": "Python",
+      "status": "upcoming",
+      "sections": [
+        {
+          "id": "lesson-4-section-1",
+          "number": "01",
+          "title": "Toán tử số học và gán",
+          "paragraphs": [
+            "Các toán tử +, -, *, /, //, % và ** thực hiện cộng, trừ, nhân, chia, chia lấy phần nguyên, chia lấy dư và lũy thừa.",
+            "Toán tử gán kết hợp như += cập nhật biến bằng một phép tính. Thứ tự ưu tiên giống quy tắc toán học; dùng ngoặc khi muốn làm rõ thứ tự."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "price = 12\nquantity = 3\ntotal = price * quantity\nprint(total)",
+            "caption": "Biểu thức tính ra một giá trị có thể lưu vào biến."
+          },
+          "challenge": {
+            "id": "gfg-04-challenge-1",
+            "title": "Tính tiền sau giảm giá",
+            "description": "Tính tổng tiền của 3 món giá 120 mỗi món sau khi giảm 10%, rồi in kết quả.",
+            "practiceLabel": "CODE CHALLENGE 1",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "price = 120\nquantity = 3\ndiscount = 10\n# Tính và in tổng tiền sau giảm giá\n",
+            "testCases": [
+              {
+                "call": "stdout",
+                "expected": "324.0",
+                "id": "gfg-04-c1-tc1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lesson-4-section-2",
+          "number": "02",
+          "title": "So sánh và logic",
+          "paragraphs": [
+            "Toán tử so sánh như ==, !=, <, <=, >, >= trả về True hoặc False. and, or và not kết hợp hoặc đảo điều kiện để chương trình ra quyết định.",
+            "Phân biệt = (gán giá trị) với == (so sánh hai giá trị)."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "age = 20\nhas_ticket = True\ncan_enter = age >= 18 and has_ticket\nprint(can_enter)",
+            "caption": "Kết quả so sánh có thể dùng trực tiếp trong biểu thức logic."
+          },
+          "challenge": {
+            "id": "gfg-04-challenge-2",
+            "title": "Đổi giây sang phút và giây",
+            "description": "Dùng // và % để đổi 367 giây thành phút và giây, in theo mẫu 6:7.",
+            "practiceLabel": "CODE CHALLENGE 2",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "total_seconds = 367\n# Tính số phút và số giây còn lại\n",
+            "testCases": [
+              {
+                "call": "stdout",
+                "expected": "6:7",
+                "id": "gfg-04-c2-tc1"
+              }
+            ]
+          }
+        }
+      ],
+      "prevLesson": {
+        "id": "3",
+        "title": "Variables"
+      },
+      "nextLesson": {
+        "id": "5",
+        "title": "Data Types"
+      }
+    },
+    "5": {
+      "id": "5",
+      "lessonNumber": 5,
+      "moduleNumber": "01",
+      "moduleName": "BEGINNER",
+      "topic": "Data Types",
+      "title": "Data Types",
+      "description": "Nhận biết các kiểu dữ liệu Python thông dụng và chọn thao tác phù hợp với từng kiểu.",
+      "duration": "14 min",
+      "exerciseCount": 2,
+      "language": "Python",
+      "status": "upcoming",
+      "sections": [
+        {
+          "id": "lesson-5-section-1",
+          "number": "01",
+          "title": "Số, chuỗi và Boolean",
+          "paragraphs": [
+            "int biểu diễn số nguyên, float biểu diễn số thập phân, str lưu văn bản và bool nhận True hoặc False. Dùng type() để xem kiểu của giá trị.",
+            "Dữ liệu cùng kiểu thường hỗ trợ các phép toán tương ứng; ví dụ cộng số để tính tổng và nối chuỗi để tạo văn bản."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "count = 3\nheight = 1.7\nname = \"Mai\"\nis_ready = True\nprint(type(count).__name__, type(height).__name__)",
+            "caption": "type(value).__name__ cho tên kiểu ngắn gọn."
+          },
+          "challenge": {
+            "id": "gfg-05-challenge-1",
+            "title": "Chuyển đổi dữ liệu",
+            "description": "Chuyển age_text thành int và price_text thành float, rồi in tên hai kiểu theo mẫu int float.",
+            "practiceLabel": "CODE CHALLENGE 1",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "age_text = \"21\"\nprice_text = \"19.5\"\n# Chuyển kiểu và in tên hai kiểu\n",
+            "testCases": [
+              {
+                "call": "stdout",
+                "expected": "int float",
+                "id": "gfg-05-c1-tc1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lesson-5-section-2",
+          "number": "02",
+          "title": "Kiểu dữ liệu tập hợp",
+          "paragraphs": [
+            "list lưu nhiều phần tử theo thứ tự và có thể thay đổi; tuple có thứ tự nhưng không thể thay đổi; set giữ các phần tử duy nhất; dict lưu cặp khóa và giá trị.",
+            "Chọn cấu trúc dữ liệu theo cách cần truy cập và cập nhật thông tin."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "scores = [8, 9, 7]\npoint = (4, 6)\nprofile = {\"name\": \"Mai\"}\nunique_scores = {8, 8, 9}\nprint(scores[-1], point[0], profile[\"name\"], len(unique_scores))",
+            "caption": "Mỗi kiểu tập hợp có cách tổ chức và truy cập khác nhau."
+          },
+          "challenge": {
+            "id": "gfg-05-challenge-2",
+            "title": "Đọc dữ liệu từ các tập hợp",
+            "description": "Lấy phần tử cuối của list, tọa độ đầu của tuple, tên trong dict và số phần tử duy nhất trong set. In các giá trị cách nhau bằng dấu cách.",
+            "practiceLabel": "CODE CHALLENGE 2",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "scores = [8, 9, 7]\npoint = (4, 6)\nprofile = {\"name\": \"Mai\"}\nunique_scores = {8, 8, 9}\n# Truy cập và in bốn giá trị\n",
+            "testCases": [
+              {
+                "call": "stdout",
+                "expected": "7 4 Mai 2",
+                "id": "gfg-05-c2-tc1"
+              }
+            ]
+          }
+        }
+      ],
+      "prevLesson": {
+        "id": "4",
+        "title": "Operators"
+      },
+      "nextLesson": {
+        "id": "6",
+        "title": "Conditional Statements and Loops"
+      }
+    },
+    "6": {
+      "id": "6",
+      "lessonNumber": 6,
+      "moduleNumber": "01",
+      "moduleName": "BEGINNER",
+      "topic": "Conditional Statements and Loops",
+      "title": "Conditional Statements and Loops",
+      "description": "Điều khiển luồng chương trình bằng if/elif/else và lặp bằng for, while.",
+      "duration": "20 min",
+      "exerciseCount": 3,
+      "language": "Python",
+      "status": "upcoming",
+      "sections": [
+        {
+          "id": "lesson-6-section-1",
+          "number": "01",
+          "title": "Chọn nhánh với if, elif và else",
+          "paragraphs": [
+            "if chạy một khối khi điều kiện đúng. elif kiểm tra thêm điều kiện nếu các nhánh trước sai; else xử lý các trường hợp còn lại.",
+            "Các điều kiện có thể kết hợp bằng and, or và not. Thụt lề xác định câu lệnh thuộc nhánh nào."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "score = 76\nif score >= 80:\n    print(\"A\")\nelif score >= 60:\n    print(\"B\")\nelse:\n    print(\"C\")",
+            "caption": "Chỉ nhánh đầu tiên có điều kiện đúng sẽ chạy."
+          },
+          "challenge": {
+            "id": "gfg-06-challenge-1",
+            "title": "Phân loại điểm",
+            "description": "Đọc một điểm. In Pass nếu điểm từ 60 trở lên, nếu không in Try again.",
+            "practiceLabel": "CODE CHALLENGE 1",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "score = int(input())\n# Dùng if/else để in kết quả\n",
+            "testCases": [
+              {
+                "call": "stdin",
+                "input": "75\n",
+                "expected": "Pass",
+                "id": "gfg-06-c1-tc1"
+              },
+              {
+                "call": "stdin",
+                "input": "42\n",
+                "expected": "Try again",
+                "id": "gfg-06-c1-tc2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lesson-6-section-2",
+          "number": "02",
+          "title": "Lặp với for và while",
+          "paragraphs": [
+            "for duyệt lần lượt các giá trị, thường kết hợp với range(). while tiếp tục chạy chừng nào điều kiện còn đúng.",
+            "Mỗi vòng while cần có bước làm thay đổi điều kiện để tránh lặp vô hạn. Có thể dùng break để dừng sớm và continue để chuyển sang lượt kế tiếp."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "total = 0\nfor number in range(1, 6):\n    if number % 2 == 0:\n        total += number\nprint(total)",
+            "caption": "for kết hợp if để chọn giá trị cần cộng."
+          },
+          "challenge": {
+            "id": "gfg-06-challenge-2",
+            "title": "Cộng các số chẵn",
+            "description": "Dùng vòng lặp để tính tổng các số chẵn từ 1 đến 10 và in tổng.",
+            "practiceLabel": "CODE CHALLENGE 2",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "total = 0\nfor number in range(1, 11):\n    # Cộng số chẵn vào total\n    pass\nprint(total)\n",
+            "testCases": [
+              {
+                "call": "stdout",
+                "expected": "30",
+                "id": "gfg-06-c2-tc1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lesson-6-section-3",
+          "number": "03",
+          "title": "Theo dõi vòng lặp while",
+          "paragraphs": [
+            "Vòng while phù hợp khi số lượt lặp phụ thuộc vào một điều kiện. Cập nhật biến đếm trong thân vòng lặp để chương trình tiến tới lúc dừng."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "count = 3\nwhile count > 0:\n    print(count)\n    count -= 1",
+            "caption": "Biến đếm giảm dần cho đến khi điều kiện sai."
+          },
+          "challenge": {
+            "id": "gfg-06-challenge-3",
+            "title": "Đếm ngược",
+            "description": "Dùng while để in các số từ 3 xuống 1, mỗi số trên một dòng.",
+            "practiceLabel": "CODE CHALLENGE 3",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "count = 3\nwhile count > 0:\n    # In count rồi cập nhật biến\n    pass\n",
+            "testCases": [
+              {
+                "call": "stdout",
+                "expected": "3\n2\n1",
+                "id": "gfg-06-c3-tc1"
+              }
+            ]
+          }
+        }
+      ],
+      "prevLesson": {
+        "id": "5",
+        "title": "Data Types"
+      },
+      "nextLesson": {
+        "id": "7",
+        "title": "Functions"
+      }
+    },
+    "7": {
+      "id": "7",
+      "lessonNumber": 7,
+      "moduleNumber": "02",
+      "moduleName": "INTERMEDIATE",
+      "topic": "Functions",
+      "title": "Functions",
+      "description": "Đóng gói logic thành hàm có thể gọi lại, truyền đối số và trả kết quả.",
+      "duration": "16 min",
+      "exerciseCount": 2,
+      "language": "Python",
+      "status": "upcoming",
+      "sections": [
+        {
+          "id": "lesson-7-section-1",
+          "number": "01",
+          "title": "Định nghĩa và gọi hàm",
+          "paragraphs": [
+            "def bắt đầu một định nghĩa hàm. Thân hàm được thụt lề; hàm chỉ chạy khi được gọi bằng tên và dấu ngoặc.",
+            "Tham số là tên nhận dữ liệu bên trong hàm; đối số là giá trị truyền vào khi gọi."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "def greet(name):\n    return f\"Hello, {name}!\"\n\nprint(greet(\"Linh\"))",
+            "caption": "Hàm nhận một tham số và trả về một chuỗi."
+          },
+          "challenge": {
+            "id": "gfg-07-challenge-1",
+            "title": "Viết hàm chào hỏi",
+            "description": "Hoàn thiện greet(name) để trả về Hello, <name>!.",
+            "practiceLabel": "CODE CHALLENGE 1",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "def greet(name):\n    # Trả về lời chào\n    pass\n",
+            "testCases": [
+              {
+                "call": "greet(\"An\")",
+                "expected": "Hello, An!",
+                "id": "gfg-07-c1-tc1"
+              },
+              {
+                "call": "greet(\"Codora\")",
+                "expected": "Hello, Codora!",
+                "id": "gfg-07-c1-tc2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lesson-7-section-2",
+          "number": "02",
+          "title": "Đối số và giá trị trả về",
+          "paragraphs": [
+            "return gửi kết quả về nơi gọi hàm và kết thúc lần chạy hàm hiện tại. Nếu cần, có thể đặt giá trị mặc định cho tham số.",
+            "Tách một phép tính thành hàm giúp kiểm tra cùng một logic với nhiều bộ dữ liệu."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "def rectangle_area(width, height):\n    return width * height\n\nprint(rectangle_area(4, 3))",
+            "caption": "Giá trị trả về có thể là số, chuỗi hoặc một cấu trúc dữ liệu."
+          },
+          "challenge": {
+            "id": "gfg-07-challenge-2",
+            "title": "Tính trung bình",
+            "description": "Hoàn thiện average(a, b, c) để trả về trung bình cộng của ba số.",
+            "practiceLabel": "CODE CHALLENGE 2",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "def average(a, b, c):\n    # Tính và trả về trung bình\n    pass\n",
+            "testCases": [
+              {
+                "call": "average(3, 6, 9)",
+                "expected": "6.0",
+                "id": "gfg-07-c2-tc1"
+              },
+              {
+                "call": "average(2, 4, 5)",
+                "expected": "3.6666666666666665",
+                "id": "gfg-07-c2-tc2"
+              }
+            ]
+          }
+        }
+      ],
+      "prevLesson": {
+        "id": "6",
+        "title": "Conditional Statements and Loops"
+      },
+      "nextLesson": {
+        "id": "8",
+        "title": "Global and Local Variables"
+      }
+    },
+    "8": {
+      "id": "8",
+      "lessonNumber": 8,
+      "moduleNumber": "02",
+      "moduleName": "INTERMEDIATE",
+      "topic": "Global and Local Variables",
+      "title": "Global and Local Variables",
+      "description": "Phân biệt biến cục bộ và toàn cục, đọc biến ngoài hàm và cập nhật state có chủ đích.",
+      "duration": "14 min",
+      "exerciseCount": 2,
+      "language": "Python",
+      "status": "upcoming",
+      "sections": [
+        {
+          "id": "lesson-8-section-1",
+          "number": "01",
+          "title": "Biến cục bộ và biến toàn cục",
+          "paragraphs": [
+            "Tên được gán bên trong hàm thường là biến cục bộ và chỉ dùng trong hàm đó. Biến khai báo ở ngoài hàm là biến toàn cục, có thể được đọc trong hàm.",
+            "Ưu tiên truyền dữ liệu qua tham số và return vì cách đó làm luồng dữ liệu rõ ràng hơn biến toàn cục."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "tax_rate = 0.1\ndef total_with_tax(price):\n    return price * (1 + tax_rate)\n\nprint(total_with_tax(50))",
+            "caption": "Hàm có thể đọc biến toàn cục mà không cần khai báo global."
+          },
+          "challenge": {
+            "id": "gfg-08-challenge-1",
+            "title": "Tính giá từ cấu hình toàn cục",
+            "description": "Dùng biến toàn cục tax_rate trong hàm total_with_tax(price) và trả về giá sau thuế.",
+            "practiceLabel": "CODE CHALLENGE 1",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "tax_rate = 0.1\ndef total_with_tax(price):\n    # Dùng tax_rate để tính và trả kết quả\n    pass\n",
+            "testCases": [
+              {
+                "call": "total_with_tax(100)",
+                "expected": "110.00000000000001",
+                "id": "gfg-08-c1-tc1"
+              },
+              {
+                "call": "total_with_tax(50)",
+                "expected": "55.00000000000001",
+                "id": "gfg-08-c1-tc2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lesson-8-section-2",
+          "number": "02",
+          "title": "Cập nhật biến toàn cục",
+          "paragraphs": [
+            "Muốn gán lại một tên toàn cục bên trong hàm, cần khai báo tên đó bằng global. Dùng global vừa đủ; với chương trình lớn, state truyền qua tham số thường dễ theo dõi hơn."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "visits = 0\ndef record_visit():\n    global visits\n    visits += 1\n    return visits\n\nprint(record_visit())",
+            "caption": "global báo rằng phép gán trong hàm cập nhật tên ở phạm vi toàn cục."
+          },
+          "challenge": {
+            "id": "gfg-08-challenge-2",
+            "title": "Tăng bộ đếm dùng chung",
+            "description": "Hoàn thiện record_visit() để tăng biến toàn cục visits lên 1 và trả giá trị mới.",
+            "practiceLabel": "CODE CHALLENGE 2",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "visits = 0\ndef record_visit():\n    # Khai báo và cập nhật visits\n    pass\n",
+            "testCases": [
+              {
+                "call": "record_visit()",
+                "expected": "1",
+                "id": "gfg-08-c2-tc1"
+              },
+              {
+                "call": "record_visit() + record_visit()",
+                "expected": "3",
+                "id": "gfg-08-c2-tc2"
+              }
+            ]
+          }
+        }
+      ],
+      "prevLesson": {
+        "id": "7",
+        "title": "Functions"
+      },
+      "nextLesson": {
+        "id": "9",
+        "title": "Recursion"
+      }
+    },
+    "9": {
+      "id": "9",
+      "lessonNumber": 9,
+      "moduleNumber": "02",
+      "moduleName": "INTERMEDIATE",
+      "topic": "Recursion",
+      "title": "Recursion",
+      "description": "Dùng đệ quy để chia bài toán thành trường hợp cơ sở và bài toán nhỏ hơn.",
+      "duration": "18 min",
+      "exerciseCount": 2,
+      "language": "Python",
+      "status": "upcoming",
+      "sections": [
+        {
+          "id": "lesson-9-section-1",
+          "number": "01",
+          "title": "Trường hợp cơ sở và bước đệ quy",
+          "paragraphs": [
+            "Đệ quy xảy ra khi hàm gọi lại chính nó với dữ liệu nhỏ hơn. Trường hợp cơ sở trả kết quả ngay để dừng; trường hợp đệ quy tiến dần về trường hợp cơ sở.",
+            "Nếu thiếu điều kiện dừng hoặc tham số không tiến gần trường hợp cơ sở, hàm có thể gọi lặp đến giới hạn đệ quy."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "def factorial(n):\n    if n <= 1:  # Trường hợp cơ sở\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(5))",
+            "caption": "Mỗi lời gọi giảm n cho đến khi chạm trường hợp cơ sở."
+          },
+          "challenge": {
+            "id": "gfg-09-challenge-1",
+            "title": "Tính giai thừa đệ quy",
+            "description": "Hoàn thiện factorial(n). Với n từ 0 trở lên, trả về tích các số từ 1 đến n.",
+            "practiceLabel": "CODE CHALLENGE 1",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "def factorial(n):\n    # Thêm base case và bước đệ quy\n    pass\n",
+            "testCases": [
+              {
+                "call": "factorial(0)",
+                "expected": "1",
+                "id": "gfg-09-c1-tc1"
+              },
+              {
+                "call": "factorial(5)",
+                "expected": "120",
+                "id": "gfg-09-c1-tc2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lesson-9-section-2",
+          "number": "02",
+          "title": "Theo dõi các lời gọi",
+          "paragraphs": [
+            "Có thể hình dung đệ quy như một chồng lời gọi: mỗi lần gọi chờ kết quả từ lời gọi nhỏ hơn, rồi trả kết quả khi lời gọi đó hoàn tất.",
+            "Kiểm tra các đầu vào nhỏ trước giúp phát hiện base case thiếu hoặc công thức đệ quy sai."
+          ],
+          "codeExample": {
+            "filename": "example.py",
+            "language": "Python",
+            "code": "def sum_to(n):\n    if n <= 0:\n        return 0\n    return n + sum_to(n - 1)\n\nprint(sum_to(4))",
+            "caption": "sum_to(4) rút gọn thành 4 + 3 + 2 + 1 + sum_to(0)."
+          },
+          "challenge": {
+            "id": "gfg-09-challenge-2",
+            "title": "Tính tổng chữ số đệ quy",
+            "description": "Hoàn thiện digit_sum(n) để trả về tổng các chữ số của số nguyên không âm n.",
+            "practiceLabel": "CODE CHALLENGE 2",
+            "filename": "main.py",
+            "language": "Python 3",
+            "initialCode": "def digit_sum(n):\n    # Dừng ở một chữ số; nếu không, cộng chữ số cuối với phần còn lại\n    pass\n",
+            "testCases": [
+              {
+                "call": "digit_sum(7)",
+                "expected": "7",
+                "id": "gfg-09-c2-tc1"
+              },
+              {
+                "call": "digit_sum(5082)",
+                "expected": "15",
+                "id": "gfg-09-c2-tc2"
+              }
+            ]
+          }
+        }
+      ],
+      "prevLesson": {
+        "id": "8",
+        "title": "Global and Local Variables"
+      }
+    }
+  },
+  "exercises": [
+    {
+      "id": "sum-of-even-numbers",
+      "number": 4,
+      "total": 10,
+      "title": "Sum of even numbers",
+      "difficulty": "Easy",
+      "tags": [
+        "Lists",
+        "Loops",
+        "Conditionals"
+      ],
+      "courseId": "python-fundamentals",
+      "courseTitle": "Python fundamentals",
+      "filename": "sum_even.py",
+      "functionName": "sum_even",
+      "description": "Given a list of integers <code>numbers</code>, return the sum of all even numbers in the list. An even number is divisible by 2 with no remainder.",
+      "functionSignature": "sum_even(numbers)",
+      "inputDescription": "A list of integers.",
+      "outputDescription": "An integer — the sum of all even numbers in the list.",
+      "examples": [
+        {
+          "id": 1,
+          "input": "numbers = [1, 2, 3, 4, 5, 6]",
+          "output": "12",
+          "explanation": "The even numbers are 2, 4, and 6. Their sum is 12."
+        },
+        {
+          "id": 2,
+          "input": "numbers = [1, 3, 5]",
+          "output": "0",
+          "explanation": "There are no even numbers, so the result is 0."
+        }
+      ],
+      "constraints": [
+        "0 ≤ len(numbers) ≤ 1,000",
+        "-1,000 ≤ numbers[i] ≤ 1,000"
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "label": "A Little Nudge",
+          "sublabel": "Think about how to check if a number is even.",
+          "content": "An even number leaves no remainder when divided by 2. In Python, you can check this with the modulo operator: <code>number % 2 == 0</code>. How might you use this check as you go through the list?"
+        },
+        {
+          "level": 2,
+          "label": "Guide Me Further",
+          "sublabel": "Think about which tools to use.",
+          "content": "Consider using a <strong>for loop</strong> to iterate over each element in the list. Keep a running total (a variable that starts at 0 and grows). Inside the loop, only add to the total when the number is even. This is a classic accumulator pattern."
+        },
+        {
+          "level": 3,
+          "label": "Show Me the Approach",
+          "sublabel": "Here's a step-by-step walkthrough.",
+          "content": "Here's pseudocode for one clean approach:\n\n<pre>function sum_even(numbers):\n    total = 0\n    for each number in numbers:\n        if number % 2 == 0:\n            total = total + number\n    return total</pre>\n\nYou initialise a <code>total</code> variable to 0, loop through every element, and only add it when it passes the even-number check. No external libraries needed — just a loop, a condition, and an accumulator."
+        }
+      ],
+      "relatedLesson": {
+        "label": "Repeating with loops",
+        "to": "/learning"
+      },
+      "initialCode": "def sum_even(numbers):\n    \"\"\"Return the sum of all even numbers.\"\"\"\n\n    # Write your solution here\n    pass\n\n\n# Try your code with the test cases below.\n# Use return, not print, for your answer.\n"
+    },
+    {
+      "id": "reverse-a-string",
+      "number": 1,
+      "total": 10,
+      "title": "Reverse a string",
+      "difficulty": "Easy",
+      "tags": [
+        "Strings",
+        "Loops"
+      ],
+      "courseId": "python-fundamentals",
+      "courseTitle": "Python fundamentals",
+      "filename": "reverse_string.py",
+      "functionName": "reverse_string",
+      "description": "Given a string <code>s</code>, return it reversed.",
+      "functionSignature": "reverse_string(s)",
+      "examples": [
+        {
+          "id": 1,
+          "input": "s = \"hello\"",
+          "output": "\"olleh\""
+        },
+        {
+          "id": 2,
+          "input": "s = \"Python\"",
+          "output": "\"nohtyP\""
+        }
+      ],
+      "constraints": [
+        "0 ≤ len(s) ≤ 10,000"
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "label": "A Little Nudge",
+          "sublabel": "Think about reading backwards.",
+          "content": "What if you built the result one character at a time, starting from the end of the string? In Python, you can access individual characters with their index."
+        },
+        {
+          "level": 2,
+          "label": "Guide Me Further",
+          "sublabel": "Consider Python's slicing syntax.",
+          "content": "Python strings support slicing with a step argument. The notation <code>s[start:stop:step]</code> lets you control direction. What step value would read a string backwards?"
+        },
+        {
+          "level": 3,
+          "label": "Show Me the Approach",
+          "sublabel": "Here's the simplest solution.",
+          "content": "Python's slice notation makes this a one-liner:\n\n<pre>def reverse_string(s):\n    return s[::-1]</pre>\n\n<code>s[::-1]</code> starts at the end, moves to the beginning, one character at a time — returning the reversed string."
+        }
+      ],
+      "initialCode": "def reverse_string(s):\n    \"\"\"Return the reversed version of s.\"\"\"\n\n    # Write your solution here\n    pass\n"
+    },
+    {
+      "id": "count-vowels",
+      "number": 2,
+      "total": 10,
+      "title": "Count vowels",
+      "difficulty": "Easy",
+      "tags": [
+        "Strings",
+        "Loops",
+        "Conditionals"
+      ],
+      "courseId": "python-fundamentals",
+      "courseTitle": "Python fundamentals",
+      "filename": "count_vowels.py",
+      "functionName": "count_vowels",
+      "description": "Given a string <code>s</code>, return the number of vowels (a, e, i, o, u) in the string. Treat uppercase and lowercase letters the same.",
+      "functionSignature": "count_vowels(s)",
+      "examples": [
+        {
+          "id": 1,
+          "input": "s = \"Hello World\"",
+          "output": "3",
+          "explanation": "The vowels are e, o, o."
+        },
+        {
+          "id": 2,
+          "input": "s = \"Python\"",
+          "output": "1",
+          "explanation": "The only vowel is o."
+        }
+      ],
+      "constraints": [
+        "0 ≤ len(s) ≤ 10,000"
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "label": "A Little Nudge",
+          "sublabel": "Think about membership testing.",
+          "content": "You need to check each character in the string. How can you tell if a character is a vowel? Consider keeping a list (or string) of all vowels and checking if the character is in it."
+        },
+        {
+          "level": 2,
+          "label": "Guide Me Further",
+          "sublabel": "Consider case-insensitive comparison.",
+          "content": "Convert the whole string (or each character) to lowercase before checking. That way \"A\" and \"a\" are treated the same. The <code>in</code> operator checks membership: <code>\"a\" in \"aeiou\"</code> returns <code>True</code>."
+        },
+        {
+          "level": 3,
+          "label": "Show Me the Approach",
+          "sublabel": "Here's one clean approach.",
+          "content": "<pre>def count_vowels(s):\n    count = 0\n    for char in s.lower():\n        if char in \"aeiou\":\n            count += 1\n    return count</pre>\n\nYou can also do this in one line with a generator expression: <code>sum(1 for c in s.lower() if c in \"aeiou\")</code>."
+        }
+      ],
+      "initialCode": "def count_vowels(s):\n    \"\"\"Return the number of vowels in s.\"\"\"\n\n    # Write your solution here\n    pass\n"
+    },
+    {
+      "id": "find-maximum",
+      "number": 3,
+      "total": 10,
+      "title": "Find maximum",
+      "difficulty": "Easy",
+      "tags": [
+        "Lists",
+        "Loops"
+      ],
+      "courseId": "python-fundamentals",
+      "courseTitle": "Python fundamentals",
+      "filename": "find_maximum.py",
+      "functionName": "find_maximum",
+      "description": "Given a non-empty list of integers <code>numbers</code>, return the largest number in the list without using the built-in <code>max()</code> function.",
+      "functionSignature": "find_maximum(numbers)",
+      "examples": [
+        {
+          "id": 1,
+          "input": "numbers = [3, 1, 7, 2, 5]",
+          "output": "7"
+        },
+        {
+          "id": 2,
+          "input": "numbers = [-5, -1, -3]",
+          "output": "-1"
+        }
+      ],
+      "constraints": [
+        "1 ≤ len(numbers) ≤ 10,000",
+        "-10,000 ≤ numbers[i] ≤ 10,000"
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "label": "A Little Nudge",
+          "sublabel": "Think about how you'd do this by hand.",
+          "content": "If you were scanning a list of numbers by hand, you'd probably keep track of the biggest one you've seen so far. How could you replicate that in code?"
+        },
+        {
+          "level": 2,
+          "label": "Guide Me Further",
+          "sublabel": "Think about initialisation.",
+          "content": "Start with <code>current_max</code> set to the first element. Then loop through the rest. If you find something bigger, update <code>current_max</code>. What should happen at the end of the loop?"
+        },
+        {
+          "level": 3,
+          "label": "Show Me the Approach",
+          "sublabel": "Here's the step-by-step.",
+          "content": "<pre>def find_maximum(numbers):\n    current_max = numbers[0]\n    for num in numbers[1:]:\n        if num > current_max:\n            current_max = num\n    return current_max</pre>\n\nStarting with the first element avoids issues with negative numbers (unlike starting with 0)."
+        }
+      ],
+      "initialCode": "def find_maximum(numbers):\n    \"\"\"Return the largest number in the list (without using max()).\"\"\"\n\n    # Write your solution here\n    pass\n"
+    },
+    {
+      "id": "is-palindrome",
+      "number": 5,
+      "total": 10,
+      "title": "Check palindrome",
+      "difficulty": "Easy",
+      "tags": [
+        "Strings",
+        "Basics"
+      ],
+      "courseId": "python-fundamentals",
+      "courseTitle": "Python fundamentals",
+      "filename": "is_palindrome.py",
+      "functionName": "is_palindrome",
+      "description": "Given a string <code>s</code>, write a function that returns <code>True</code> if <code>s</code> reads the same backwards and forwards (a palindrome), or <code>False</code> otherwise.",
+      "functionSignature": "is_palindrome(s)",
+      "inputDescription": "A string s containing lowercase English letters.",
+      "outputDescription": "A boolean: True if s is a palindrome, False otherwise.",
+      "examples": [
+        {
+          "id": 1,
+          "input": "s = \"radar\"",
+          "output": "True",
+          "explanation": "\"radar\" reversed is still \"radar\"."
+        },
+        {
+          "id": 2,
+          "input": "s = \"hello\"",
+          "output": "False",
+          "explanation": "\"hello\" reversed is \"olleh\", so it is not a palindrome."
+        }
+      ],
+      "constraints": [
+        "1 ≤ len(s) ≤ 10,000",
+        "s consists only of lowercase English letters."
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "label": "A Little Nudge",
+          "sublabel": "Think about reversing the string.",
+          "content": "A palindrome is identical forwards and backwards. What happens if you compare the original string with its reverse?"
+        },
+        {
+          "level": 2,
+          "label": "Guide Me Further",
+          "sublabel": "Python string slicing trick.",
+          "content": "Python strings support slicing with a step. Did you know <code>s[::-1]</code> produces a reversed copy of string <code>s</code>?"
+        },
+        {
+          "level": 3,
+          "label": "Show Me the Approach",
+          "sublabel": "Step-by-step solution.",
+          "content": "<pre>def is_palindrome(s):\n    return s == s[::-1]</pre>\n\nComparing <code>s</code> with <code>s[::-1]</code> directly returns <code>True</code> or <code>False</code>."
+        }
+      ],
+      "initialCode": "def is_palindrome(s):\n    \"\"\"Return True if s is a palindrome, False otherwise.\"\"\"\n\n    # Write your solution here\n    pass\n"
+    },
+    {
+      "id": "is-even-number",
+      "number": 6,
+      "total": 10,
+      "title": "Check if a number is even",
+      "difficulty": "Easy",
+      "tags": [
+        "Numbers",
+        "Operators",
+        "Conditionals"
+      ],
+      "courseId": "python-fundamentals",
+      "courseTitle": "Python fundamentals",
+      "filename": "is_even.py",
+      "functionName": "is_even",
+      "description": "Given an integer <code>number</code>, return <code>True</code> if it is even and <code>False</code> otherwise.",
+      "functionSignature": "is_even(number)",
+      "inputDescription": "An integer number.",
+      "outputDescription": "A Boolean indicating whether number is even.",
+      "examples": [
+        {
+          "id": 1,
+          "input": "number = 8",
+          "output": "True",
+          "explanation": "8 is divisible by 2."
+        },
+        {
+          "id": 2,
+          "input": "number = 7",
+          "output": "False",
+          "explanation": "7 leaves a remainder when divided by 2."
+        }
+      ],
+      "constraints": [
+        "-1,000,000,000 ≤ number ≤ 1,000,000,000"
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "label": "A Little Nudge",
+          "sublabel": "Look at the remainder after division by 2.",
+          "content": "What expression gives the remainder when number is divided by 2?"
+        },
+        {
+          "level": 2,
+          "label": "Guide Me Further",
+          "sublabel": "Use the comparison result directly.",
+          "content": "The comparison <code>number % 2 == 0</code> is already a Boolean."
+        },
+        {
+          "level": 3,
+          "label": "Show Me the Approach",
+          "sublabel": "Return the parity check.",
+          "content": "Use modulo to check divisibility by 2, then return that Boolean value."
+        }
+      ],
+      "initialCode": "def is_even(number):\n    \"\"\"Return True when number is even.\"\"\"\n\n    # Write your solution here\n    pass\n"
+    },
+    {
+      "id": "rectangle-area",
+      "number": 7,
+      "total": 10,
+      "title": "Calculate rectangle area",
+      "difficulty": "Easy",
+      "tags": [
+        "Numbers",
+        "Operators",
+        "Functions"
+      ],
+      "courseId": "python-fundamentals",
+      "courseTitle": "Python fundamentals",
+      "filename": "rectangle_area.py",
+      "functionName": "rectangle_area",
+      "description": "Given a rectangle's <code>width</code> and <code>height</code>, return its area.",
+      "functionSignature": "rectangle_area(width, height)",
+      "inputDescription": "Two non-negative numeric values: width and height.",
+      "outputDescription": "The rectangle area, calculated as width multiplied by height.",
+      "examples": [
+        {
+          "id": 1,
+          "input": "width = 5, height = 3",
+          "output": "15",
+          "explanation": "Area is width multiplied by height."
+        },
+        {
+          "id": 2,
+          "input": "width = 4, height = 4",
+          "output": "16",
+          "explanation": "A square uses the same formula."
+        }
+      ],
+      "constraints": [
+        "0 ≤ width ≤ 10,000",
+        "0 ≤ height ≤ 10,000"
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "label": "A Little Nudge",
+          "sublabel": "Recall the rectangle area formula.",
+          "content": "Which operation combines width and height to calculate area?"
+        },
+        {
+          "level": 2,
+          "label": "Guide Me Further",
+          "sublabel": "Use both parameters.",
+          "content": "Multiply the two values supplied to the function."
+        },
+        {
+          "level": 3,
+          "label": "Show Me the Approach",
+          "sublabel": "Return the product.",
+          "content": "The area is <code>width * height</code>."
+        }
+      ],
+      "initialCode": "def rectangle_area(width, height):\n    \"\"\"Return the area of a rectangle.\"\"\"\n\n    # Write your solution here\n    pass\n"
+    },
+    {
+      "id": "count-words",
+      "number": 8,
+      "total": 10,
+      "title": "Count words in a string",
+      "difficulty": "Medium",
+      "tags": [
+        "Strings",
+        "Loops",
+        "Conditionals"
+      ],
+      "courseId": "python-fundamentals",
+      "courseTitle": "Python fundamentals",
+      "filename": "count_words.py",
+      "functionName": "count_words",
+      "description": "Given a string <code>s</code>, return the number of words. Words are non-empty sequences separated by whitespace.",
+      "functionSignature": "count_words(s)",
+      "inputDescription": "A string that may contain words and whitespace.",
+      "outputDescription": "The number of whitespace-separated words.",
+      "examples": [
+        {
+          "id": 1,
+          "input": "s = \"hello world\"",
+          "output": "2",
+          "explanation": "There are two whitespace-separated words."
+        },
+        {
+          "id": 2,
+          "input": "s = \"  one   two  \"",
+          "output": "2",
+          "explanation": "Extra whitespace does not create empty words."
+        }
+      ],
+      "constraints": [
+        "0 ≤ len(s) ≤ 10,000"
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "label": "A Little Nudge",
+          "sublabel": "Think about what separates words.",
+          "content": "Whitespace can include spaces, tabs, and newlines."
+        },
+        {
+          "level": 2,
+          "label": "Guide Me Further",
+          "sublabel": "Use Python string tools carefully.",
+          "content": "The <code>split()</code> method separates a string on runs of whitespace."
+        },
+        {
+          "level": 3,
+          "label": "Show Me the Approach",
+          "sublabel": "Count the resulting words.",
+          "content": "The number of items in <code>s.split()</code> is the word count, including 0 for whitespace-only input."
+        }
+      ],
+      "initialCode": "def count_words(s):\n    \"\"\"Return the number of whitespace-separated words in s.\"\"\"\n\n    # Write your solution here\n    pass\n"
+    },
+    {
+      "id": "find-second-largest",
+      "number": 9,
+      "total": 10,
+      "title": "Find the second largest distinct number",
+      "difficulty": "Medium",
+      "tags": [
+        "Lists",
+        "Loops",
+        "Conditionals"
+      ],
+      "courseId": "python-fundamentals",
+      "courseTitle": "Python fundamentals",
+      "filename": "find_second_largest.py",
+      "functionName": "find_second_largest",
+      "description": "Given a list of integers, return the second largest distinct value. If the list has fewer than two distinct values, return <code>None</code>.",
+      "functionSignature": "find_second_largest(numbers)",
+      "inputDescription": "A list of integers; it may be empty or contain duplicates.",
+      "outputDescription": "The second largest distinct integer, or None when it does not exist.",
+      "examples": [
+        {
+          "id": 1,
+          "input": "numbers = [3, 1, 7, 2, 5]",
+          "output": "5",
+          "explanation": "The largest value is 7 and the second largest distinct value is 5."
+        },
+        {
+          "id": 2,
+          "input": "numbers = [5, 5, 3]",
+          "output": "3",
+          "explanation": "Duplicate maximum values count once."
+        }
+      ],
+      "constraints": [
+        "0 ≤ len(numbers) ≤ 10,000",
+        "-1,000,000 ≤ numbers[i] ≤ 1,000,000"
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "label": "A Little Nudge",
+          "sublabel": "Keep track of two values.",
+          "content": "As you scan the list, track the largest and second largest distinct values seen so far."
+        },
+        {
+          "level": 2,
+          "label": "Guide Me Further",
+          "sublabel": "Handle duplicates separately.",
+          "content": "A value equal to the current largest should not become the second largest."
+        },
+        {
+          "level": 3,
+          "label": "Show Me the Approach",
+          "sublabel": "Consider the case where no answer exists.",
+          "content": "If fewer than two distinct values appear, return <code>None</code>; otherwise return the second distinct maximum."
+        }
+      ],
+      "initialCode": "def find_second_largest(numbers):\n    \"\"\"Return the second largest distinct value, or None.\"\"\"\n\n    # Write your solution here\n    pass\n"
+    },
+    {
+      "id": "sum-digits-recursively",
+      "number": 10,
+      "total": 10,
+      "title": "Sum digits recursively",
+      "difficulty": "Medium",
+      "tags": [
+        "Recursion",
+        "Numbers",
+        "Functions"
+      ],
+      "courseId": "python-fundamentals",
+      "courseTitle": "Python fundamentals",
+      "filename": "sum_digits.py",
+      "functionName": "sum_digits",
+      "description": "Given a non-negative integer <code>number</code>, return the sum of its digits using recursion.",
+      "functionSignature": "sum_digits(number)",
+      "inputDescription": "A non-negative integer.",
+      "outputDescription": "The sum of all decimal digits in number.",
+      "examples": [
+        {
+          "id": 1,
+          "input": "number = 123",
+          "output": "6",
+          "explanation": "1 + 2 + 3 equals 6."
+        },
+        {
+          "id": 2,
+          "input": "number = 908",
+          "output": "17",
+          "explanation": "9 + 0 + 8 equals 17."
+        }
+      ],
+      "constraints": [
+        "0 ≤ number ≤ 999,999,999"
+      ],
+      "hints": [
+        {
+          "level": 1,
+          "label": "A Little Nudge",
+          "sublabel": "Identify the recursive base case.",
+          "content": "A one-digit number can be returned as its own digit sum."
+        },
+        {
+          "level": 2,
+          "label": "Guide Me Further",
+          "sublabel": "Split off the last digit.",
+          "content": "Use <code>number % 10</code> for the last digit and <code>number // 10</code> for the remaining digits."
+        },
+        {
+          "level": 3,
+          "label": "Show Me the Approach",
+          "sublabel": "Combine the digit with a smaller problem.",
+          "content": "For numbers with at least two digits, add the last digit to a recursive call on <code>number // 10</code>."
+        }
+      ],
+      "initialCode": "def sum_digits(number):\n    \"\"\"Return the sum of digits using recursion.\"\"\"\n\n    # Write your solution here\n    pass\n"
+    }
+  ],
+  "testCases": {
+    "sum-of-even-numbers": [
+      {
+        "id": "case-1",
+        "label": "Case 1",
+        "inputLabel": "numbers =",
+        "input": "[1, 2, 3, 4, 5, 6]",
+        "expectedOutput": "12",
+        "explanation": "The even numbers are 2, 4, and 6. Their sum is 12.",
+        "argsExpression": "([1, 2, 3, 4, 5, 6],)"
+      },
+      {
+        "id": "case-2",
+        "label": "Case 2",
+        "inputLabel": "numbers =",
+        "input": "[1, 3, 5]",
+        "expectedOutput": "0",
+        "explanation": "There are no even numbers, so the result is 0.",
+        "argsExpression": "([1, 3, 5],)"
+      },
+      {
+        "id": "case-3",
+        "label": "Case 3",
+        "inputLabel": "numbers =",
+        "input": "[2, 4, 6]",
+        "expectedOutput": "12",
+        "explanation": "An empty list has no even numbers.",
+        "argsExpression": "([2, 4, 6],)"
+      }
+    ],
+    "reverse-a-string": [
+      {
+        "id": "case-1",
+        "label": "Case 1",
+        "inputLabel": "s =",
+        "input": "\"hello\"",
+        "expectedOutput": "'olleh'",
+        "argsExpression": "(\"hello\",)"
+      },
+      {
+        "id": "case-2",
+        "label": "Case 2",
+        "inputLabel": "s =",
+        "input": "\"Python\"",
+        "expectedOutput": "'nohtyP'",
+        "argsExpression": "(\"Python\",)"
+      },
+      {
+        "id": "case-3",
+        "label": "Case 3",
+        "inputLabel": "s =",
+        "input": "\"OpenAI\"",
+        "expectedOutput": "'IAnepO'",
+        "argsExpression": "(\"OpenAI\",)"
+      }
+    ],
+    "count-vowels": [
+      {
+        "id": "case-1",
+        "label": "Case 1",
+        "inputLabel": "s =",
+        "input": "\"Hello World\"",
+        "expectedOutput": "3",
+        "argsExpression": "(\"Hello World\",)"
+      },
+      {
+        "id": "case-2",
+        "label": "Case 2",
+        "inputLabel": "s =",
+        "input": "\"Python\"",
+        "expectedOutput": "1",
+        "argsExpression": "(\"Python\",)"
+      },
+      {
+        "id": "case-3",
+        "label": "Case 3",
+        "inputLabel": "s =",
+        "input": "\"aeiou\"",
+        "expectedOutput": "5",
+        "argsExpression": "(\"aeiou\",)"
+      }
+    ],
+    "find-maximum": [
+      {
+        "id": "case-1",
+        "label": "Case 1",
+        "inputLabel": "numbers =",
+        "input": "[3, 1, 7, 2, 5]",
+        "expectedOutput": "7",
+        "argsExpression": "([3, 1, 7, 2, 5],)"
+      },
+      {
+        "id": "case-2",
+        "label": "Case 2",
+        "inputLabel": "numbers =",
+        "input": "[-5, -1, -3]",
+        "expectedOutput": "-1",
+        "argsExpression": "([-5, -1, -3],)"
+      },
+      {
+        "id": "case-3",
+        "label": "Case 3",
+        "inputLabel": "numbers =",
+        "input": "[1, 9, 3]",
+        "expectedOutput": "9",
+        "argsExpression": "([1, 9, 3],)"
+      }
+    ],
+    "is-palindrome": [
+      {
+        "id": "case-1",
+        "label": "Case 1",
+        "inputLabel": "s =",
+        "input": "\"radar\"",
+        "expectedOutput": "True",
+        "explanation": "\"radar\" reversed is still \"radar\".",
+        "argsExpression": "(\"radar\",)"
+      },
+      {
+        "id": "case-2",
+        "label": "Case 2",
+        "inputLabel": "s =",
+        "input": "\"hello\"",
+        "expectedOutput": "False",
+        "explanation": "\"hello\" reversed is \"olleh\", which is not equal to \"hello\".",
+        "argsExpression": "(\"hello\",)"
+      },
+      {
+        "id": "case-3",
+        "label": "Case 3",
+        "inputLabel": "s =",
+        "input": "\"level\"",
+        "expectedOutput": "True",
+        "explanation": "A single character string is always a palindrome.",
+        "argsExpression": "(\"level\",)"
+      }
+    ],
+    "is-even-number": [
+      {
+        "id": "case-1",
+        "label": "Case 1",
+        "inputLabel": "number =",
+        "input": "number = 8",
+        "expectedOutput": "True",
+        "argsExpression": "(8,)"
+      },
+      {
+        "id": "case-2",
+        "label": "Case 2",
+        "inputLabel": "number =",
+        "input": "number = 7",
+        "expectedOutput": "False",
+        "argsExpression": "(7,)"
+      },
+      {
+        "id": "case-3",
+        "label": "Case 3",
+        "inputLabel": "number =",
+        "input": "number = -4",
+        "expectedOutput": "True",
+        "argsExpression": "(-4,)"
+      }
+    ],
+    "rectangle-area": [
+      {
+        "id": "case-1",
+        "label": "Case 1",
+        "inputLabel": "width =, height =",
+        "input": "width = 5, height = 3",
+        "expectedOutput": "15",
+        "argsExpression": "(5, 3)"
+      },
+      {
+        "id": "case-2",
+        "label": "Case 2",
+        "inputLabel": "width =, height =",
+        "input": "width = 10, height = 2",
+        "expectedOutput": "20",
+        "argsExpression": "(10, 2)"
+      },
+      {
+        "id": "case-3",
+        "label": "Case 3",
+        "inputLabel": "width =, height =",
+        "input": "width = 4, height = 4",
+        "expectedOutput": "16",
+        "argsExpression": "(4, 4)"
+      }
+    ],
+    "count-words": [
+      {
+        "id": "case-1",
+        "label": "Case 1",
+        "inputLabel": "s =",
+        "input": "s = \"hello world\"",
+        "expectedOutput": "2",
+        "argsExpression": "(\"hello world\",)"
+      },
+      {
+        "id": "case-2",
+        "label": "Case 2",
+        "inputLabel": "s =",
+        "input": "s = \"Python\"",
+        "expectedOutput": "1",
+        "argsExpression": "(\"Python\",)"
+      },
+      {
+        "id": "case-3",
+        "label": "Case 3",
+        "inputLabel": "s =",
+        "input": "s = \"one two three\"",
+        "expectedOutput": "3",
+        "argsExpression": "(\"one two three\",)"
+      }
+    ],
+    "find-second-largest": [
+      {
+        "id": "case-1",
+        "label": "Case 1",
+        "inputLabel": "numbers =",
+        "input": "numbers = [3, 1, 7, 2, 5]",
+        "expectedOutput": "5",
+        "argsExpression": "([3, 1, 7, 2, 5],)"
+      },
+      {
+        "id": "case-2",
+        "label": "Case 2",
+        "inputLabel": "numbers =",
+        "input": "numbers = [9, 4, 7]",
+        "expectedOutput": "7",
+        "argsExpression": "([9, 4, 7],)"
+      },
+      {
+        "id": "case-3",
+        "label": "Case 3",
+        "inputLabel": "numbers =",
+        "input": "numbers = [5, 5, 3]",
+        "expectedOutput": "3",
+        "argsExpression": "([5, 5, 3],)"
+      }
+    ],
+    "sum-digits-recursively": [
+      {
+        "id": "case-1",
+        "label": "Case 1",
+        "inputLabel": "number =",
+        "input": "number = 0",
+        "expectedOutput": "0",
+        "argsExpression": "(0,)"
+      },
+      {
+        "id": "case-2",
+        "label": "Case 2",
+        "inputLabel": "number =",
+        "input": "number = 123",
+        "expectedOutput": "6",
+        "argsExpression": "(123,)"
+      },
+      {
+        "id": "case-3",
+        "label": "Case 3",
+        "inputLabel": "number =",
+        "input": "number = 908",
+        "expectedOutput": "17",
+        "argsExpression": "(908,)"
+      }
+    ]
+  }
+}

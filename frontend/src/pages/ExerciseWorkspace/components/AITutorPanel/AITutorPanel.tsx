@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
+import { askTutor, fetchContextChats } from '../../../../lib/api'
 import type { Exercise } from '../../../../data/exercises'
+import TutorMessage from '../../../../components/TutorMessage/TutorMessage'
 import './AITutorPanel.css'
 
 export interface ChatMessage {
@@ -12,8 +14,10 @@ export interface ChatMessage {
 interface AITutorPanelProps {
   exercise: Exercise
   currentCode: string
+  currentActivity: string
   isOpen: boolean
   onToggle: () => void
+  showFloatingLauncher?: boolean
 }
 
 const SUGGESTED_PROMPTS = [
@@ -22,52 +26,6 @@ const SUGGESTED_PROMPTS = [
   'Explain this error',
   'Give me a tiny nudge',
 ]
-
-function getMockResponse(prompt: string, exerciseTitle: string, currentCode: string): string {
-  const lower = prompt.toLowerCase()
-  if (lower.includes('concept')) {
-    return `In **${exerciseTitle}**, the key concept is **filtering with the modulo operator** inside a loop.
-    
-When you evaluate \`number % 2 == 0\`, it checks if the remainder of dividing by 2 is zero. If it is, the number is even! Combining this with an accumulator variable lets you build up your answer step by step.`
-  }
-  if (lower.includes('approach') || lower.includes('review')) {
-    const hasPass = currentCode.includes('pass')
-    const hasLoop = currentCode.includes('for ')
-    const hasReturn = currentCode.includes('return ')
-
-    if (hasPass && !hasLoop) {
-      return `Looking at your code for **${exerciseTitle}**: You currently have the starter \`pass\` placeholder.
-
-To get started:
-1. Create a variable before the loop to accumulate the sum: \`total = 0\`
-2. Write a \`for\` loop over \`numbers\`
-3. Check each number with \`if number % 2 == 0:\`
-4. Add to \`total\` and \`return total\` at the end!`
-    }
-
-    if (hasLoop && !hasReturn) {
-      return `I see you've started looping! Don't forget that your function must explicitly \`return\` the calculated sum at the end, otherwise Python returns \`None\`.`
-    }
-
-    return `Great progress! Here is how to verify your approach:
-    
-1. **Accumulator**: Is your \`total = 0\` initialised outside the loop?
-2. **Modulo check**: Are you testing \`number % 2 == 0\`?
-3. **Return statement**: Is \`return total\` properly indented outside the \`for\` block?
-
-Try clicking **Run** to test it against Case 1!`
-  }
-  if (lower.includes('error')) {
-    return `Common errors on this problem include:
-- **Returning too early**: Make sure your \`return\` statement is outside the \`for\` loop, not inside!
-- **Using \`=\` instead of \`==\`**: Comparison requires two equals signs (\`==\`).
-- **Printing instead of returning**: The test cases check what your function returns, so use \`return total\` instead of \`print(total)\`.`
-  }
-  if (lower.includes('nudge') || lower.includes('hint')) {
-    return `Here's a nudge: Start with \`total = 0\` before your loop. Every time you find an even number, add it to \`total\`. What happens if the list has no even numbers? Because \`total\` started at 0, you'll naturally return 0 — exactly what the problem requires!`
-  }
-  return `I'm here to help you work through **${exerciseTitle}**! Try running your code with Case 1 first. If the output doesn't match, check how your condition evaluates each number.`
-}
 
 let messageCounter = 0
 function generateMessageId(): string {
@@ -82,23 +40,30 @@ function getCurrentTimeStr(): string {
 export default function AITutorPanel({
   exercise,
   currentCode,
+  currentActivity,
   isOpen,
   onToggle,
+  showFloatingLauncher = false,
 }: AITutorPanelProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
       sender: 'tutor',
-      text: `Hi! I'm your AI tutor. I can explain concepts, help spot bugs, or give you guidance on **${exercise.title}** without spoiling the solution. What's on your mind?`,
-      timestamp: 'Just now',
+      text: `Ask about concepts, tracebacks, or edge cases in **${exercise.title}**. I'll guide you step by step without giving away the full solution.`,
+      timestamp: 'Now',
     },
   ])
   const [inputValue, setInputValue] = useState('')
   const [isTyping, setIsTyping] = useState(false)
+  const panelRef = useRef<HTMLElement>(null)
+  const chatHistoryRef = useRef<HTMLDivElement>(null)
   const chatBottomRef = useRef<HTMLDivElement>(null)
 
   const scrollToBottom = () => {
-    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const history = chatHistoryRef.current
+    if (history) {
+      history.scrollTo({ top: history.scrollHeight, behavior: 'smooth' })
+    }
   }
 
   useEffect(() => {
@@ -106,6 +71,37 @@ export default function AITutorPanel({
       scrollToBottom()
     }
   }, [messages, isOpen, isTyping])
+
+  useEffect(() => {
+    if (isOpen && window.matchMedia('(max-width: 1200px)').matches) {
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onToggle()
+    }
+    window.addEventListener('keydown', handleEscape)
+    return () => window.removeEventListener('keydown', handleEscape)
+  }, [isOpen, onToggle])
+
+  useEffect(() => {
+    if (typeof exercise.id !== 'number') return
+    let active = true
+    fetchContextChats('exercise', exercise.id).then((saved) => {
+      if (active && saved.length) {
+        setMessages(saved.map((item) => ({
+          id: item.id,
+          sender: item.role === 'assistant' ? 'tutor' : 'user',
+          text: item.message,
+          timestamp: new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        })))
+      }
+    }).catch(() => undefined)
+    return () => { active = false }
+  }, [exercise.id, exercise.title])
 
   const handleSend = (textToSend?: string) => {
     const text = (textToSend ?? inputValue).trim()
@@ -122,17 +118,25 @@ export default function AITutorPanel({
     if (!textToSend) setInputValue('')
     setIsTyping(true)
 
-    // Simulate AI thinking and replying
-    setTimeout(() => {
-      const tutorReply: ChatMessage = {
-        id: generateMessageId(),
-        sender: 'tutor',
-        text: getMockResponse(text, exercise.title, currentCode),
-        timestamp: getCurrentTimeStr(),
-      }
-      setMessages((prev) => [...prev, tutorReply])
+    if (typeof exercise.id !== 'number') {
+      setMessages((prev) => [...prev, { id: generateMessageId(), sender: 'tutor', text: 'AI tutor is currently unavailable for this exercise.', timestamp: getCurrentTimeStr() }])
       setIsTyping(false)
-    }, 800)
+      return
+    }
+    void askTutor({
+      context_type: 'exercise',
+      context_id: exercise.id,
+      message: text,
+      code_snapshot: currentCode,
+      activity: currentActivity,
+    }).then(({ answer }) => {
+      setMessages((prev) => [...prev, { id: generateMessageId(), sender: 'tutor', text: answer, timestamp: getCurrentTimeStr() }])
+    }).catch((error: unknown) => {
+      const fallback = error instanceof Error && error.message.includes('(401)')
+        ? 'Please sign in to use the AI tutor and save conversation memory.'
+        : 'The tutor could not respond right now. Please try again.'
+      setMessages((prev) => [...prev, { id: generateMessageId(), sender: 'tutor', text: fallback, timestamp: getCurrentTimeStr() }])
+    }).finally(() => setIsTyping(false))
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -144,8 +148,8 @@ export default function AITutorPanel({
 
   return (
     <>
-      {/* Floating launcher button when collapsed */}
-      {!isOpen && (
+      {/* Optional Floating launcher button when collapsed */}
+      {showFloatingLauncher && !isOpen && (
         <button
           type="button"
           className="ai-tutor-launcher"
@@ -158,24 +162,22 @@ export default function AITutorPanel({
             </svg>
           </div>
           <span className="ai-tutor-launcher__text">Ask AI Tutor</span>
-          <span className="ai-tutor-launcher__badge">Beta</span>
         </button>
       )}
 
-      {/* Slide-out Drawer Panel */}
+      {/* Docked AI Tutor Panel */}
       <aside
+        ref={panelRef}
         className={`ai-tutor-panel ${isOpen ? 'ai-tutor-panel--open' : ''}`}
         aria-label="AI Tutor Chat"
       >
         {/* Panel Header */}
         <div className="ai-tutor-panel__header">
           <div className="ai-tutor-panel__title-wrap">
-            <div className="ai-tutor-panel__icon-circle">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16" aria-hidden="true">
-                <path d="M12 3l1.88 5.76a1 1 0 0 0 .95.69h6.06l-4.9 3.56a1 1 0 0 0-.36 1.12L17.5 20l-4.9-3.56a1 1 0 0 0-1.18 0L6.5 20l1.87-5.87a1 1 0 0 0-.36-1.12L3.11 9.45h6.06a1 1 0 0 0 .95-.69L12 3z" />
-              </svg>
+            <div className="ai-tutor-panel__icon-circle" aria-hidden="true">
+              AI
             </div>
-            <div>
+            <div className="ai-tutor-panel__header-info">
               <h2 className="ai-tutor-panel__title">Codora AI Tutor</h2>
               <span className="ai-tutor-panel__subtitle">Guiding your learning</span>
             </div>
@@ -193,36 +195,35 @@ export default function AITutorPanel({
           </button>
         </div>
 
-        {/* Suggested Quick Action Chips */}
-        <div className="ai-tutor-panel__quick-actions">
-          {SUGGESTED_PROMPTS.map((prompt) => (
-            <button
-              key={prompt}
-              type="button"
-              className="ai-tutor-panel__quick-btn"
-              onClick={() => handleSend(prompt)}
-            >
-              {prompt}
-            </button>
-          ))}
+        {/* Compact Live Context Strip */}
+        <div className="ai-tutor-panel__context-strip" title={exercise.title}>
+          <span className="ai-tutor-panel__context-dot" aria-hidden="true" />
+          <span className="ai-tutor-panel__context-key">Context:</span>
+          <span className="ai-tutor-panel__context-val">{exercise.title}</span>
         </div>
 
         {/* Chat History */}
-        <div className="ai-tutor-panel__chat-history">
+        <div className="ai-tutor-panel__chat-history" ref={chatHistoryRef}>
           {messages.map((msg) => (
             <div
               key={msg.id}
               className={`ai-tutor-msg ai-tutor-msg--${msg.sender}`}
             >
               <div className="ai-tutor-msg__bubble">
-                <p className="ai-tutor-msg__text">{msg.text}</p>
+                {msg.sender === 'tutor' && (
+                  <div className="ai-tutor-msg__badge">
+                    <span className="ai-tutor-msg__avatar-mini" aria-hidden="true">AI</span>
+                    <span className="ai-tutor-msg__name">Codora tutor</span>
+                  </div>
+                )}
+                <div className="ai-tutor-msg__text"><TutorMessage text={msg.text} /></div>
                 <span className="ai-tutor-msg__time">{msg.timestamp}</span>
               </div>
             </div>
           ))}
 
           {isTyping && (
-            <div className="ai-tutor-msg ai-tutor-msg--tutor">
+            <div className="ai-tutor-msg ai-tutor-msg--tutor" role="status" aria-label="Tutor is typing">
               <div className="ai-tutor-msg__bubble ai-tutor-msg__bubble--typing">
                 <span className="ai-tutor-typing-dot" />
                 <span className="ai-tutor-typing-dot" />
@@ -233,30 +234,57 @@ export default function AITutorPanel({
           <div ref={chatBottomRef} />
         </div>
 
+        {/* Suggested Quick Action Chips */}
+        <div className="ai-tutor-panel__quick-actions">
+          <span className="ai-tutor-panel__quick-label">Quick prompts</span>
+          <div className="ai-tutor-panel__quick-btns">
+            {SUGGESTED_PROMPTS.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                className="ai-tutor-panel__quick-btn"
+                onClick={() => handleSend(prompt)}
+                disabled={isTyping}
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Chat Input */}
-        <div className="ai-tutor-panel__input-area">
+        <div className="ai-tutor-panel__composer">
           <textarea
             className="ai-tutor-panel__input"
             rows={2}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask a question or request a hint..."
+            placeholder="Ask a question or request a hint…"
             aria-label="Ask your AI tutor"
           />
-          <button
-            type="button"
-            className="ai-tutor-panel__send-btn"
-            onClick={() => handleSend()}
-            disabled={!inputValue.trim() || isTyping}
-            aria-label="Send message"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="16" height="16" aria-hidden="true">
-              <line x1="22" y1="2" x2="11" y2="13" />
-              <polygon points="22 2 15 22 11 13 2 9 22 2" />
-            </svg>
-          </button>
+          <div className="ai-tutor-panel__composer-footer">
+            <span className="ai-tutor-panel__composer-hint">
+              Enter to send · Shift+Enter for new line
+            </span>
+            <button
+              type="button"
+              className="ai-tutor-panel__send-btn"
+              onClick={() => handleSend()}
+              disabled={!inputValue.trim() || isTyping}
+              aria-label="Send message"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="14" height="14" aria-hidden="true">
+                <line x1="12" y1="19" x2="12" y2="5" />
+                <polyline points="5 12 12 5 19 12" />
+              </svg>
+            </button>
+          </div>
         </div>
+
+        <p className="ai-tutor-panel__disclaimer">
+          AI can make mistakes. Stay curious.
+        </p>
       </aside>
     </>
   )

@@ -151,7 +151,11 @@ activemq-data/
 
 # Environments
 .env
+.env.*
+!.env.example
 .envrc
+trace.txt
+/trace_chat.txt
 .venv
 env/
 venv/

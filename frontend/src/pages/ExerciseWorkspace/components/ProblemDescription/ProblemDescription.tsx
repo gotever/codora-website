@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom'
 import type { Exercise } from '../../../../data/exercises'
+import { sanitizeHtml } from '../../../../lib/sanitizeHtml'
 import './ProblemDescription.css'
 
 interface ProblemDescriptionProps {
@@ -18,38 +20,17 @@ function getDifficultyClass(difficulty: Difficulty): string {
   }
 }
 
-function BookmarkIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      width="18"
-      height="18"
-    >
-      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-    </svg>
-  )
-}
-
 export default function ProblemDescription({ exercise }: ProblemDescriptionProps) {
   return (
     <article className="prob-desc">
-      {/* Title row */}
+      {/* Title */}
       <div className="prob-desc__title-row">
         <h1 className="prob-desc__title">
           {String(exercise.number).padStart(2, '0')}. {exercise.title}
         </h1>
-        <button type="button" className="prob-desc__bookmark" aria-label="Bookmark exercise">
-          <BookmarkIcon />
-        </button>
       </div>
 
-      {/* Difficulty + tags */}
+      {/* Difficulty + concept tags */}
       <div className="prob-desc__tags-row">
         <span className={`prob-desc__badge ${getDifficultyClass(exercise.difficulty as Difficulty)}`}>
           {exercise.difficulty}
@@ -62,18 +43,17 @@ export default function ProblemDescription({ exercise }: ProblemDescriptionProps
       </div>
 
       {/* Description */}
-      <p
+      <div
         className="prob-desc__body"
-        dangerouslySetInnerHTML={{ __html: exercise.description }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(exercise.description) }}
       />
 
-      {/* Function signature call-out */}
+      {/* Function signature */}
       {exercise.functionSignature && (
-        <p className="prob-desc__body">
-          Complete{' '}
-          <code className="prob-desc__inline-code">{exercise.functionSignature}</code>. If
-          there are no even numbers, return 0.
-        </p>
+        <div className="prob-desc__signature-row">
+          <span className="prob-desc__signature-label">Function</span>
+          <code className="prob-desc__inline-code">{exercise.functionSignature}</code>
+        </div>
       )}
 
       {/* Examples */}
@@ -121,19 +101,20 @@ export default function ProblemDescription({ exercise }: ProblemDescriptionProps
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
-            width="14"
-            height="14"
+            width="15"
+            height="15"
           >
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
           </svg>
-          Brush up on{' '}
-          <a href={exercise.relatedLesson.to} className="prob-desc__related-link">
-            {exercise.relatedLesson.label} →
-          </a>
+          <span>
+            Brush up on{' '}
+            <Link to={exercise.relatedLesson.to} className="prob-desc__related-link">
+              {exercise.relatedLesson.label} →
+            </Link>
+          </span>
         </div>
       )}
     </article>
   )
 }
-
